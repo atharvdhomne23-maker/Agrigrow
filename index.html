@@ -1947,8 +1947,7 @@
             const symbol = cropArt[key] || "🌱";
             if (!photo) return '<span class="crop-photo-fallback" aria-hidden="true">'+symbol+'</span>';
             const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(photo.file) + "?width=640";
-            const fallback = '<span class=\\'crop-photo-fallback\\' aria-hidden=\\'true\\'>'+symbol+'</span>';
-            return '<img class="crop-photo" src="'+src+'" alt="'+(cropPrices[key]?.name?.en || key)+' crop photograph" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML=\\''+fallback.replace(/'/g,"\\\\'")+ '\\'">';
+            return '<img class="crop-photo" src="' + src + '" alt="' + (cropPrices[key]?.name?.en || key) + ' crop photograph" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">';
         }
         // Replace the illustrated home-shelf cards with the same licensed crop photographs
         // used in the crop catalogue and detail popups.

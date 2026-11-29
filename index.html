@@ -1131,7 +1131,57 @@
 .shelf-ledge { height:12px !important;margin-top:8px !important;border-radius:999px !important;background:linear-gradient(90deg,#1d663b,#3f8a4e) !important;box-shadow:0 8px 18px rgba(27,93,48,.15) !important; }
 @media(max-width:820px) { .home-role-switch { grid-template-columns:1fr !important;padding:20px !important; } .home-role-copy { grid-column:1 !important; } .home-preference-controls { grid-column:1 !important;grid-row:auto !important; } .shelf-cards { justify-content:flex-start !important;overflow-x:auto !important;padding:8px 4px 14px !important; } .crop-art-card { flex:0 0 160px !important;width:160px !important;height:190px !important; } }
 @media(max-width:520px) { .home-role-copy { align-items:flex-start !important; } .home-role-icon { width:48px !important;height:48px !important;flex-basis:48px !important;font-size:25px !important; } .home-role-copy h3 { font-size:1rem !important; } .home-role-copy p { font-size:.84rem !important; } }
-</style>
+
+        /* Login-page layout correction: preserve the split-screen grid when showPage switches views. */
+        body.login-view-active { background:#fff !important; }
+        body.login-view-active .topbar,
+        body.login-view-active footer { display:none !important; }
+        #loginSection.agrigrow-login-page.active {
+            display:grid !important;
+            grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+            width:100%;
+            min-height:100vh;
+            margin:0;
+            border:0;
+            border-radius:0;
+            box-shadow:none;
+            background:#fff;
+        }
+        #loginSection .login-form-side { min-width:0; padding:clamp(28px,5vw,72px); background:#fff; }
+        #loginSection .login-form-wrap { width:100%; max-width:460px; margin:auto; padding:38px 0 24px; }
+        #loginSection #agrigrowAuthForm.agrigrow-login-form {
+            display:flex !important;
+            grid-template-columns:none !important;
+            grid-auto-flow:row;
+            align-items:stretch !important;
+            gap:9px !important;
+            width:100%;
+        }
+        #loginSection #agrigrowAuthForm label { display:block; margin-top:9px; }
+        #loginSection #agrigrowAuthForm input { display:block; width:100%; min-width:0; min-height:52px; }
+        #loginSection .login-form-options { display:flex; justify-content:space-between; align-items:center; flex-direction:row; }
+        #loginSection .login-actions { display:grid; grid-template-columns:1fr; }
+        #loginSection .login-visual-side {
+            min-width:0;
+            min-height:100vh;
+            justify-content:space-between;
+            background:linear-gradient(145deg,#e1f0d5 0%,#b5d99b 48%,#6fa86a 100%);
+        }
+        #loginSection .login-artwork { width:100%; max-width:580px; }
+        @media(max-width:820px) {
+            #loginSection.agrigrow-login-page.active { grid-template-columns:1fr; }
+            #loginSection .login-form-side { min-height:auto; padding:26px clamp(20px,6vw,48px); }
+            #loginSection .login-form-wrap { margin:36px auto 18px; padding:0; }
+            #loginSection .login-visual-side { min-height:440px; }
+        }
+        @media(max-width:480px) {
+            #loginSection .login-form-side { padding:20px; }
+            #loginSection .login-form-wrap { margin-top:26px; }
+            #loginSection .login-form-options { align-items:flex-start; flex-direction:column; }
+            #loginSection .login-visual-side { min-height:390px; padding:24px; }
+        }
+
+    </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
 <body>
@@ -2229,9 +2279,14 @@
                 const isTarget = view === targetView;
                 view.classList.toggle("active", isTarget);
                 view.hidden = !isTarget;
-                view.style.setProperty("display", isTarget ? "block" : "none", "important");
+                // The login screen is a two-column CSS grid; do not force it to block.
+                const displayMode = isTarget ? (view.id === "loginSection" ? "grid" : "block") : "none";
+                view.style.setProperty("display", displayMode, "important");
                 view.setAttribute("aria-hidden", String(!isTarget));
             });
+
+            // Give the login screen a clean, distraction-free full-page layout.
+            document.body.classList.toggle("login-view-active", targetId === "loginSection");
 
             navTabs.forEach(tab => {
                 const isActive = tab.dataset.target === targetId;

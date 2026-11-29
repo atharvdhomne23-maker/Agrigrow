@@ -766,6 +766,41 @@
 
         .sim-estimate-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:18px 0 -8px; padding:11px 14px; border:1px solid #e7d9a9; border-radius:10px; background:#fff9e8; color:#66552b; font-size:12px; line-height:1.5; }
         .sim-estimate-note strong { color:#725816; font-size:13px; white-space:nowrap; }
+
+        /* Crop details modal and original AGRIGROW crop artwork */
+        .crop-art-svg { width:100%; height:100%; display:block; }
+        .crop-card-art { display:grid; place-items:center; min-height:116px; margin:0 0 10px; overflow:hidden; border-radius:13px; background:linear-gradient(145deg,#edf6e7,#d8eacb); }
+        .crop-card-art .crop-art-svg { width:100%; height:116px; }
+        .crop-details-dialog { width:min(760px,calc(100vw - 28px)); max-height:min(88vh,900px); padding:0; border:0; border-radius:22px; color:#203526; background:#fff; box-shadow:0 24px 80px rgba(18,45,26,.28); }
+        .crop-details-dialog::backdrop { background:rgba(15,34,20,.62); backdrop-filter:blur(3px); }
+        .crop-dialog-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:24px 26px 18px; background:linear-gradient(110deg,#edf7e8,#dcefd2); border-bottom:1px solid #d8e8d2; }
+        .crop-dialog-kicker { color:#4b8147; font-size:10px; font-weight:900; letter-spacing:1.8px; }
+        .crop-dialog-head h2 { margin:5px 0 3px; color:#204c2c; font-size:27px; }
+        .crop-dialog-head p { margin:0; color:#607661; font-size:13px; }
+        .crop-dialog-close { flex:0 0 42px; width:42px; height:42px; border:1px solid #c8ddc1; border-radius:50%; background:#fff; color:#285b32; font-size:28px; line-height:1; cursor:pointer; }
+        .crop-dialog-body { padding:20px 26px; overflow:auto; max-height:calc(88vh - 170px); }
+        .crop-dialog-summary { display:flex; align-items:center; gap:18px; padding:14px; border:1px solid #dfebda; border-radius:16px; background:#f7fbf4; }
+        .crop-dialog-art { width:104px; height:90px; flex:0 0 104px; overflow:hidden; border-radius:12px; background:#e5f1dc; }
+        .crop-dialog-art svg { width:100%; height:100%; }
+        .crop-dialog-label { display:block; color:#657766; font-size:12px; font-weight:700; }
+        .crop-dialog-summary strong { display:block; margin:3px 0; color:#1f7137; font-size:27px; }
+        .crop-dialog-summary small { color:#7a887a; font-size:11px; }
+        .crop-dialog-body h3 { margin:22px 0 7px; color:#294c30; font-size:17px; }
+        .crop-dialog-note { margin:0 0 12px; color:#718071; font-size:12px; line-height:1.5; }
+        .crop-dialog-markets { display:grid; gap:9px; }
+        .crop-dialog-market { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 14px; border:1px solid #e1e9de; border-radius:12px; background:#fff; }
+        .crop-dialog-market.best { border-color:#80b77a; background:#f2f9ef; }
+        .crop-dialog-market strong { display:block; color:#2d5033; font-size:13px; }
+        .crop-dialog-market small { display:block; margin-top:3px; color:#788578; font-size:11px; }
+        .crop-dialog-market-price { flex:0 0 auto; color:#176b35; font-size:15px; font-weight:900; white-space:nowrap; }
+        .crop-dialog-official { margin-top:18px; padding:14px; border-radius:14px; background:#f5f8f3; }
+        .crop-dialog-official h3 { margin:0 0 5px; }
+        .crop-dialog-official p { margin:0 0 10px; color:#687968; font-size:12px; }
+        .crop-dialog-official .crop-dialog-market { margin-top:8px; }
+        .crop-dialog-footer { padding:14px 26px 22px; border-top:1px solid #e5ece2; }
+        .crop-dialog-footer .btn { width:100%; min-height:50px; border-radius:12px; }
+        @media(max-width:520px) { .crop-dialog-head,.crop-dialog-body { padding-left:17px; padding-right:17px; } .crop-dialog-summary { align-items:flex-start; } .crop-dialog-art { width:78px;height:78px;flex-basis:78px; } .crop-dialog-market { align-items:flex-start; } .crop-dialog-market-price { font-size:13px; } .crop-dialog-footer { padding:12px 17px 17px; } }
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -944,6 +979,22 @@
             </div>
             <div id="joinMessage" class="join-message"></div>
         </section>
+
+
+        <dialog id="cropDetailsDialog" class="crop-details-dialog" aria-labelledby="cropDetailsTitle">
+            <div class="crop-dialog-head">
+                <div><span class="crop-dialog-kicker">AGRIGROW CROP DETAILS</span><h2 id="cropDetailsTitle">Crop market details</h2><p id="cropDetailsSubtitle">Market rates and nearby mandis</p></div>
+                <button type="button" class="crop-dialog-close" id="cropDetailsClose" aria-label="Close crop details">×</button>
+            </div>
+            <div class="crop-dialog-body">
+                <div class="crop-dialog-summary"><div class="crop-dialog-art" id="cropDialogArt" aria-hidden="true"></div><div><span class="crop-dialog-label">Indicative best local rate</span><strong id="cropDialogBestRate">—</strong><small>Demo estimate · per quintal</small></div></div>
+                <h3>Nearby market comparison</h3>
+                <p class="crop-dialog-note">These nearby distances and sample rates are demo estimates for the Pune area, not verified live quotes.</p>
+                <div id="cropDialogNearby" class="crop-dialog-markets"></div>
+                <div class="crop-dialog-official"><h3>Official Maharashtra market rates</h3><p id="cropDialogLiveStatus" role="status" aria-live="polite">Checking government-reported data…</p><div id="cropDialogLiveMarkets"></div></div>
+            </div>
+            <div class="crop-dialog-footer"><button type="button" class="btn" id="cropDialogUseCrop">Use this crop in profit calculator</button></div>
+        </dialog>
 
         <section class="page-view agrigrow-login-page" id="loginSection" aria-labelledby="loginTitle">
             <div class="login-form-side">
@@ -1448,25 +1499,59 @@
         const cropSeeAll = document.getElementById("cropSeeAll");
         const cropArtByKey = Object.fromEntries(extraCropCatalog.map(([key,emoji]) => [key,emoji]));
         const cropArt = {wheat:"🌾",onion:"🧅",tomato:"🍅",soybean:"🌱",rice:"🍚",potato:"🥔",jowar:"🌾",cotton:"☁️",tur:"🫘",sugarcane:"🎋",pomegranate:"🍎",...cropArtByKey};
+        function cropIllustration(key) {
+            const palette = {wheat:["#e7bd55","#9a6b22"],onion:["#dca0ad","#91435d"],tomato:["#e88c70","#b83f32"],soybean:["#b9d18b","#547c3d"],rice:["#d8c58b","#8d713c"],potato:["#d6b58a","#947044"],jowar:["#d6bd76","#8b6b2e"],cotton:["#dce8d2","#7e9a76"],tur:["#d8bd86","#9a7136"],sugarcane:["#b9d28b","#527d42"],pomegranate:["#d88983","#9d353c"],maize:["#e6c45e","#9c7625"],bajra:["#d9c28b","#8a7042"],gram:["#d7bd83","#96713c"],moong:["#b5cf87","#4e7b42"],urad:["#b5b4a0","#555c4c"],groundnut:["#d8bd91","#977042"],mustard:["#e9d477","#9b812d"],grapes:["#b5a1d2","#67508d"],banana:["#e9d77e","#9c8a36"],orange:["#e8ae68","#b66b28"],garlic:["#e5dfcb","#9d967e"],okra:["#b7d28e","#527a40"],brinjal:["#b6a0ce","#604a87"],cauliflower:["#e2e5d5","#89927c"]};
+            const colors=palette[key]||["#c9dfb7","#547c42"];
+            const symbol=cropArt[key]||"🌱";
+            return '<svg class="crop-art-svg" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg-'+key+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="#f7f8ee"/></linearGradient></defs><rect width="220" height="130" rx="14" fill="url(#bg-'+key+')"/><circle cx="178" cy="25" r="15" fill="#fff" opacity=".3"/><path d="M0 104 Q55 80 110 103 T220 96 V130 H0Z" fill="'+colors[1]+'" opacity=".20"/><path d="M20 115 Q65 99 108 113 T200 108" stroke="'+colors[1]+'" stroke-width="2" fill="none" opacity=".45"/><text x="110" y="82" text-anchor="middle" font-size="64">'+symbol+'</text><path d="M18 22h26M31 9v26M184 94h18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/></svg>';
+        }
         function renderCropShelf() {
             if (!cropShelf) return;
             const selected = cropSelect.value;
             cropShelf.innerHTML = Object.keys(cropPrices).map(key => {
                 const name = cropPrices[key].name[currentLang] || cropPrices[key].name.en;
                 return '<button type="button" class="crop-card '+(key===selected?'selected':'')+'" data-crop-choice="'+key+'" aria-pressed="'+(key===selected)+'">'+
-                    '<span class="crop-card-art" aria-hidden="true">'+(cropArt[key]||"🌱")+'</span>'+
+                    '<span class="crop-card-art" aria-hidden="true">'+cropIllustration(key)+'</span>'+
                     '<span class="crop-card-name">'+name+'</span>'+
                     '<span class="crop-card-action"><span>View mandi rates</span><span>→</span></span></button>';
             }).join("");
         }
+        const cropDetailsDialog=document.getElementById("cropDetailsDialog");
+        function openCropDetails(key) {
+            const crop=cropPrices[key];
+            if(!crop) return;
+            cropSelect.value=key;
+            renderMarkets();
+            const title=crop.name[currentLang]||crop.name.en;
+            document.getElementById("cropDetailsTitle").textContent=title+" market details";
+            document.getElementById("cropDetailsSubtitle").textContent="Market rates and nearby mandis · Maharashtra";
+            document.getElementById("cropDialogArt").innerHTML=cropIllustration(key);
+            const best=Math.max(...crop.markets.map(m=>m.price));
+            document.getElementById("cropDialogBestRate").textContent="₹"+best.toLocaleString("en-IN")+" / qtl";
+            const nearby=document.getElementById("cropDialogNearby");
+            nearby.innerHTML=crop.markets.slice().sort((a,b)=>a.distanceKm-b.distanceKm).map(m=>'<div class="crop-dialog-market"><div><strong>'+m.location+'</strong><small>Approx. '+m.distanceKm+' km · Demo estimate</small></div><span class="crop-dialog-market-price">₹'+m.price.toLocaleString("en-IN")+'/qtl</span></div>').join("");
+            const liveStatus=document.getElementById("cropDialogLiveStatus");
+            const liveMarkets=document.getElementById("cropDialogLiveMarkets");
+            liveStatus.textContent="Loading official government-reported prices…";
+            liveMarkets.innerHTML="";
+            cropDetailsDialog.showModal();
+            const names={wheat:"Wheat",onion:"Onion",tomato:"Tomato",soybean:"Soyabean",rice:"Rice",potato:"Potato",jowar:"Jowar",cotton:"Cotton",tur:"Arhar (Tur)",sugarcane:"Sugarcane",pomegranate:"Pomegranate",maize:"Maize",bajra:"Bajra",gram:"Chana",moong:"Green Gram",urad:"Black Gram",groundnut:"Groundnut",mustard:"Mustard",grapes:"Grapes",banana:"Banana",orange:"Orange",garlic:"Garlic",okra:"Bhindi",brinjal:"Brinjal",cauliflower:"Cauliflower"};
+            fetch("/api/market-prices?state=Maharashtra&commodity="+encodeURIComponent(names[key]||crop.name.en)+"&limit=30").then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"Official market prices are temporarily unavailable.");return data;}).then(data=>{
+                if(!cropDetailsDialog.open || cropSelect.value!==key) return;
+                if(!data.records?.length){liveStatus.textContent="No official Maharashtra records were returned for this crop.";return;}
+                liveStatus.textContent="Government data · "+data.source+" · Retrieved "+new Date(data.fetchedAt).toLocaleString("en-IN");
+                liveMarkets.innerHTML=data.records.map(r=>'<div class="crop-dialog-market"><div><strong>'+[r.market,r.district].filter(Boolean).join(" · ")+'</strong><small>'+[r.variety,r.arrivalDate].filter(Boolean).join(" · ")+'</small></div><span class="crop-dialog-market-price">₹'+Number(r.modalPrice).toLocaleString("en-IN")+'/qtl</span></div>').join("");
+            }).catch(error=>{liveStatus.textContent=error.message+" Demo nearby estimates are shown above.";});
+        }
         cropShelf?.addEventListener("click", event => {
             const card = event.target.closest("[data-crop-choice]");
             if (!card) return;
-            cropSelect.value = card.dataset.cropChoice;
-            renderMarkets();
+            openCropDetails(card.dataset.cropChoice);
             renderCropShelf();
-            loadLiveMarketPrices();
         });
+        document.getElementById("cropDetailsClose").addEventListener("click",()=>cropDetailsDialog.close());
+        cropDetailsDialog.addEventListener("click",event=>{if(event.target===cropDetailsDialog)cropDetailsDialog.close();});
+        document.getElementById("cropDialogUseCrop").addEventListener("click",()=>{cropDetailsDialog.close();document.getElementById("quantityInput").focus();document.getElementById("marketList").scrollIntoView({behavior:"smooth",block:"start"});});
         cropSeeAll?.addEventListener("click", () => {
             const expanded = cropShelf.classList.toggle("show-all");
             cropSeeAll.textContent = expanded ? "Show less" : "See all crops";

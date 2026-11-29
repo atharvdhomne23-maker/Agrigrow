@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
       const deliveryNotes = String(body.deliveryNotes || "").trim().slice(0, 300);
       const allowedPayments = ["upi_direct", "pay_on_delivery", "bank_transfer"];
       if (!listingId || !Number.isFinite(quantityQtl) || quantityQtl <= 0 || quantityQtl > 100000 ||
-          !allowedPayments.includes(paymentMethod) || !buyerName || !/^\\+?[0-9\\s-]{10,16}$/.test(buyerPhone) || !deliveryAddress) {
+          !allowedPayments.includes(paymentMethod) || !buyerName || !/^\+?[0-9\s-]{10,16}$/.test(buyerPhone) || !deliveryAddress) {
         return res.status(400).json({ error: "Enter valid buyer details, delivery address, quantity and payment option." });
       }
       const listingRef = db.collection("produceListings").doc(listingId);

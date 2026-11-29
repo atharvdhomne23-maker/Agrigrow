@@ -114,9 +114,17 @@ async function saveRole(role) {
   const data = await api("/api/account/role", { method: "PUT", body: JSON.stringify({ role }) });
   applyRoleUi(data.role);
   if (data.role === "buyer") {
+    collaboration.hidden = true;
+    accountDashboard.hidden = true;
+    if (loginPrompt) loginPrompt.hidden = true;
+    if (resetPasswordButton) resetPasswordButton.hidden = true;
     await loadMarketplace();
     if (typeof window.showPage === "function") window.showPage("buyerSection");
   } else if (data.role === "farmer") {
+    collaboration.hidden = false;
+    accountDashboard.hidden = false;
+    if (loginPrompt) loginPrompt.hidden = true;
+    if (resetPasswordButton) resetPasswordButton.hidden = true;
     await Promise.all([loadProfile(), loadReport(), loadPools(), loadOrders()]);
     if (typeof window.showPage === "function") window.showPage("accountSection");
   }

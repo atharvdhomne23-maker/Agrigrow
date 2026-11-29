@@ -10,7 +10,12 @@ module.exports = async function handler(req, res) {
     if (req.method === "GET") {
       const snapshot = await ref.get();
       if (!snapshot.exists) return res.status(404).json({ error: "Truck pool not found" });
-      return res.status(200).json({ pool: { id: snapshot.id, ...snapshot.data() } });
+      const data = snapshot.data();
+      return res.status(200).json({ pool: {
+        id: snapshot.id, crop: data.crop, district: data.district, mandi: data.mandi,
+        quantityQtl: data.quantityQtl, departureDate: data.departureDate,
+        memberCount: data.memberCount, status: data.status
+      } });
     }
 
     if (req.method === "POST") {
@@ -32,7 +37,11 @@ module.exports = async function handler(req, res) {
           members.push(user.uid);
           tx.update(ref, { memberUids: members, memberCount: members.length, updatedAt: getAdmin().firestore.FieldValue.serverTimestamp() });
         }
-        result = { id: snapshot.id, ...pool, memberUids: members, memberCount: members.length };
+        result = {
+          id: snapshot.id, crop: pool.crop, district: pool.district, mandi: pool.mandi,
+          quantityQtl: pool.quantityQtl, departureDate: pool.departureDate,
+          memberCount: members.length, status: pool.status
+        };
       });
       return res.status(200).json({ pool: result });
     }

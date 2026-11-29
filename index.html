@@ -1614,7 +1614,7 @@
         const joinMessage = document.getElementById("joinMessage");
         const langSelect = document.getElementById("langSelect");
         const shelfCards = document.querySelectorAll(".crop-art-card");
-        const navTabs = document.querySelectorAll(".nav-tab");
+        const navTabs = document.querySelectorAll(".nav-tab:not(#navCalculator)");
         document.getElementById("navLogin").addEventListener("click", () => showPage("loginSection"));
         document.getElementById("openLoginFromAccount").addEventListener("click", () => showPage("loginSection"));
 

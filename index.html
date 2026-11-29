@@ -1011,6 +1011,16 @@
         @media(max-width:900px){.topbar{flex-wrap:wrap}.topbar .logo{margin-right:auto}.topbar .nav-tabs{order:3;flex:1 0 100%;justify-content:center;flex-wrap:wrap}.nav-actions{margin-left:auto}}
         @media(max-width:560px){.topbar .nav-tabs{gap:10px 16px}.topbar .nav-tab{font-size:.68rem}.nav-actions{gap:8px}.home-role-switch{grid-template-columns:1fr}.home-role-switch>label,.home-role-select{grid-column:1;grid-row:auto}.home-role-select{margin-top:0}.home-role-copy p{font-size:.82rem}}
 
+
+        /* Real crop photography in crop cards and crop detail popups. */
+        .crop-card-art{overflow:hidden;background:#eef5e9}
+        .crop-photo{display:block;width:100%;height:100%;min-height:100%;object-fit:cover;object-position:center}
+        .crop-photo-fallback{display:grid;place-items:center;width:100%;height:100%;min-height:100px;background:linear-gradient(135deg,#edf6e7,#dcebd4);font-size:clamp(42px,7vw,68px)}
+        .crop-dialog-art{overflow:hidden;background:#eef5e9}
+        .crop-dialog-art .crop-photo{min-height:100%;object-fit:cover}
+        .crop-photo-credit{display:block;margin:-6px 0 16px;color:#68776b;font-size:11px;line-height:1.5}
+        .crop-photo-credit a{color:#176b3a;text-decoration:underline}
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -1234,6 +1244,7 @@
             </div>
             <div class="crop-dialog-body">
                 <div class="crop-dialog-summary"><div class="crop-dialog-art" id="cropDialogArt" aria-hidden="true"></div><div><span class="crop-dialog-label">Indicative best local rate</span><strong id="cropDialogBestRate">—</strong><small>Demo estimate · per quintal</small></div></div>
+                <small class="crop-photo-credit" id="cropDialogPhotoCredit">Crop photograph credits · Wikimedia Commons</small>
                 <h3>Nearby market comparison</h3>
                 <p class="crop-dialog-note">These nearby distances and sample rates are demo estimates for the Pune area, not verified live quotes.</p>
                 <div id="cropDialogNearby" class="crop-dialog-markets"></div>
@@ -1776,11 +1787,42 @@
         const cropSeeAll = document.getElementById("cropSeeAll");
         const cropArtByKey = Object.fromEntries(extraCropCatalog.map(([key,emoji]) => [key,emoji]));
         const cropArt = {wheat:"🌾",onion:"🧅",tomato:"🍅",soybean:"🌱",rice:"🍚",potato:"🥔",jowar:"🌾",cotton:"☁️",tur:"🫘",sugarcane:"🎋",pomegranate:"🍎",...cropArtByKey};
+        // Real crop photographs from Wikimedia Commons. Each entry keeps its
+        // photographer, licence and source page so photo credits remain accessible.
+        const cropPhotoData = {
+            wheat:{file:"Triticum aestivum subsp. spelta MHNT.BOT.2015.2.26.jpg",author:"Roger Culos",license:"CC BY-SA 3.0"},
+            onion:{file:"Whole onion.jpg",author:"Darwin Bell",license:"CC BY-SA 2.0"},
+            tomato:{file:"Tomato je.jpg",author:"Softeis",license:"CC BY-SA 3.0"},
+            soybean:{file:"CDC edamame.jpg",author:"CDC",license:"Public domain"},
+            rice:{file:"Oryza sativa MHNT.BOT.2015.2.52.jpg",author:"Roger Culos",license:"CC BY-SA 3.0"},
+            potato:{file:"Potato with sprouts.jpg",author:"ZooFari",license:"Public domain"},
+            jowar:{file:"Sorghum bicolor Moderne MHNT.BOT.2015.34.152.jpg",author:"Roger Culos",license:"CC BY-SA 4.0"},
+            cotton:{file:"Gossypium Sp. Brun MHNT.BOT.2018.28.8.jpg",author:"Roger Culos",license:"CC BY-SA 3.0"},
+            tur:{file:"Cajanus cajan fruits on white background.jpg",author:"Filo gèn'",license:"CC BY-SA 4.0"},
+            sugarcane:{file:"Sugarcane jbi gallery.jpg",author:"Jubair Bin Iqbal",license:"CC BY-SA 4.0"},
+            pomegranate:{file:"Punica granatum 3.jpg",author:"Wikimedia Commons contributor",license:"CC BY-SA 3.0"},
+            maize:{file:"Zea mays 'etsaut' MHNT.BOT.2015.34.3.jpg",author:"Roger Culos",license:"CC BY-SA 3.0"},
+            bajra:{file:"Pennisetum glaucum MHNT.BOT.2013.22.56.jpg",author:"Roger Culos",license:"CC BY-SA 3.0"},
+            gram:{file:"Cicer arietinum (seeds).jpg",author:"Judgefloro",license:"CC0"},
+            moong:{file:"Mung beans (Vigna radiata).jpg",author:"Ivar Leidus",license:"CC BY-SA 4.0"},
+            urad:{file:"Black gram.jpg",author:"Sanjay Acharya",license:"CC BY-SA 3.0"},
+            groundnut:{file:"Peanuts (1).png",author:"National Cancer Institute",license:"Public domain"},
+            mustard:{file:"Moutarde.jpg",author:"Nataraja",license:"Public domain"},
+            grapes:{file:"Bunch Of Grapes On Vine.jpg",author:"Panelxf",license:"CC0"},
+            banana:{file:"Bananas (white background).jpg",author:"Justus Blümer",license:"CC BY 2.0"},
+            orange:{file:"Orange fruit.jpg",author:"Nirajan_pant",license:"CC BY-SA 3.0"},
+            garlic:{file:"Opened garlic bulb with garlic clove.jpg",author:"Dubravko Sorić",license:"CC BY 2.0"},
+            okra:{file:"Abelmoschus esculentus in Margarita Island.jpg",author:"Wilfredor",license:"CC0"},
+            brinjal:{file:"Aubergine.jpg",author:"Horst Frank",license:"CC BY-SA 3.0"},
+            cauliflower:{file:"Cauliflower 2.jpg",author:"Tiia Monto",license:"CC BY-SA 4.0"}
+        };
         function cropIllustration(key) {
-            const palette = {wheat:["#e7bd55","#9a6b22"],onion:["#dca0ad","#91435d"],tomato:["#e88c70","#b83f32"],soybean:["#b9d18b","#547c3d"],rice:["#d8c58b","#8d713c"],potato:["#d6b58a","#947044"],jowar:["#d6bd76","#8b6b2e"],cotton:["#dce8d2","#7e9a76"],tur:["#d8bd86","#9a7136"],sugarcane:["#b9d28b","#527d42"],pomegranate:["#d88983","#9d353c"],maize:["#e6c45e","#9c7625"],bajra:["#d9c28b","#8a7042"],gram:["#d7bd83","#96713c"],moong:["#b5cf87","#4e7b42"],urad:["#b5b4a0","#555c4c"],groundnut:["#d8bd91","#977042"],mustard:["#e9d477","#9b812d"],grapes:["#b5a1d2","#67508d"],banana:["#e9d77e","#9c8a36"],orange:["#e8ae68","#b66b28"],garlic:["#e5dfcb","#9d967e"],okra:["#b7d28e","#527a40"],brinjal:["#b6a0ce","#604a87"],cauliflower:["#e2e5d5","#89927c"]};
-            const colors=palette[key]||["#c9dfb7","#547c42"];
-            const symbol=cropArt[key]||"🌱";
-            return '<svg class="crop-art-svg" viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg-'+key+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+colors[0]+'"/><stop offset="1" stop-color="#f7f8ee"/></linearGradient></defs><rect width="220" height="130" rx="14" fill="url(#bg-'+key+')"/><circle cx="178" cy="25" r="15" fill="#fff" opacity=".3"/><path d="M0 104 Q55 80 110 103 T220 96 V130 H0Z" fill="'+colors[1]+'" opacity=".20"/><path d="M20 115 Q65 99 108 113 T200 108" stroke="'+colors[1]+'" stroke-width="2" fill="none" opacity=".45"/><text x="110" y="82" text-anchor="middle" font-size="64">'+symbol+'</text><path d="M18 22h26M31 9v26M184 94h18" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65"/></svg>';
+            const photo = cropPhotoData[key];
+            const symbol = cropArt[key] || "🌱";
+            if (!photo) return '<span class="crop-photo-fallback" aria-hidden="true">'+symbol+'</span>';
+            const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(photo.file) + "?width=640";
+            const fallback = '<span class=\\'crop-photo-fallback\\' aria-hidden=\\'true\\'>'+symbol+'</span>';
+            return '<img class="crop-photo" src="'+src+'" alt="'+(cropPrices[key]?.name?.en || key)+' crop photograph" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null;this.outerHTML=\\''+fallback.replace(/'/g,"\\\\'")+ '\\'">';
         }
         function renderCropShelf() {
             if (!cropShelf) return;
@@ -1803,6 +1845,12 @@
             document.getElementById("cropDetailsTitle").textContent=title+" market details";
             document.getElementById("cropDetailsSubtitle").textContent="Market rates and nearby mandis · Maharashtra";
             document.getElementById("cropDialogArt").innerHTML=cropIllustration(key);
+            const photoCredit = cropPhotoData[key];
+            const creditLine = document.getElementById("cropDialogPhotoCredit");
+            if (creditLine) {
+                const filePage = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(photoCredit.file).replace(/%20/g,"_");
+                creditLine.innerHTML = 'Photo: <a href="'+filePage+'" target="_blank" rel="noopener noreferrer">'+photoCredit.author+'</a> · '+photoCredit.license+' · Wikimedia Commons';
+            }
             const best=Math.max(...crop.markets.map(m=>m.price));
             document.getElementById("cropDialogBestRate").textContent="₹"+best.toLocaleString("en-IN")+" / qtl";
             const nearby=document.getElementById("cropDialogNearby");

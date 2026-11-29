@@ -2162,6 +2162,21 @@
             return true;
         }
 
+        // Bind calculator controls once, outside page navigation.
+        const calculatorDialog = document.getElementById("calculatorDialog");
+        document.getElementById("navCalculator").addEventListener("click", () => {
+            if (renderMarkets()) calculatorDialog.showModal();
+        });
+        document.getElementById("calculatorClose").addEventListener("click", () => calculatorDialog.close());
+        calculatorDialog.addEventListener("click", event => {
+            if (event.target === calculatorDialog) calculatorDialog.close();
+        });
+        document.getElementById("calculatorRun").addEventListener("click", () => {
+            if (!renderMarkets()) return;
+            calculatorDialog.close();
+            document.getElementById("marketList").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
         function showPage(targetId) {
             const role = window.AGRIGROW_ROLE || null;
             if (role === "farmer" && targetId === "buyerSection") targetId = "accountSection";
@@ -2169,31 +2184,16 @@
             document.querySelectorAll(".page-view").forEach(view => {
                 view.classList.toggle("active", view.id === targetId);
             });
-            const calculatorDialog = document.getElementById("calculatorDialog");
-        document.getElementById("navCalculator").addEventListener("click", () => {
-            renderMarkets();
-            calculatorDialog.showModal();
-        });
-        document.getElementById("calculatorClose").addEventListener("click", () => calculatorDialog.close());
-        calculatorDialog.addEventListener("click", event => { if (event.target === calculatorDialog) calculatorDialog.close(); });
-        document.getElementById("calculatorRun").addEventListener("click", () => {
-            if (!renderMarkets()) return;
-            calculatorDialog.close();
-            document.getElementById("marketList").scrollIntoView({ behavior:"smooth", block:"start" });
-        });
-
-        navTabs.forEach(tab => {
+            navTabs.forEach(tab => {
                 tab.classList.toggle("active", tab.dataset.target === targetId);
             });
             window.scrollTo({ top: 0, behavior: "smooth" });
         }
 
+        // Home hero crop cards open the same detailed crop popup as catalogue cards.
         shelfCards.forEach(card => {
             card.addEventListener("click", () => {
-                cropSelect.value = card.dataset.crop;
-                renderMarkets();
-                loadLiveMarketPrices();
-                showPage("simulator");
+                openCropDetails(card.dataset.crop);
             });
         });
 

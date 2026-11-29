@@ -8,7 +8,14 @@ module.exports = async function handler(req, res) {
 
     if (req.method === "GET") {
       const snapshot = await db.collection("truckPools").where("status", "==", "open").limit(50).get();
-      const pools = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      const pools = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          id: doc.id, crop: data.crop, district: data.district, mandi: data.mandi,
+          quantityQtl: data.quantityQtl, departureDate: data.departureDate,
+          memberCount: data.memberCount, status: data.status, createdAt: data.createdAt
+        };
+      });
       return res.status(200).json({ pools });
     }
 

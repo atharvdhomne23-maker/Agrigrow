@@ -180,6 +180,48 @@ async function showSignedIn(user) {
     setStatus("Signed in as " + (user.email || role) + " · " + role + " account");
   } catch (err) { setStatus(err.message); }
 }
+let buyerCart = [];
+let marketplaceListings = [];
+let activeBuyerCropFilter = "";
+const checkoutDialog = document.getElementById("buyerCheckoutDialog");
+const checkoutForm = document.getElementById("buyerCheckoutForm");
+function renderBuyerCart() {
+  const target = document.getElementById("buyerCartItems");
+  const totalEl = document.getElementById("buyerCartTotal");
+  const countEl = document.getElementById("buyerCartCount");
+  const checkoutButton = document.getElementById("buyerCheckoutButton");
+  if (!target || !totalEl || !countEl || !checkoutButton) return;
+  target.replaceChildren();
+  const total = buyerCart.reduce((sum, row) => sum + row.quantityQtl * row.pricePerQtl, 0);
+  const count = buyerCart.reduce((sum, row) => sum + row.quantityQtl, 0);
+  countEl.textContent = buyerCart.length + (buyerCart.length === 1 ? " item" : " items");
+  totalEl.textContent = "₹" + total.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+  checkoutButton.disabled = buyerCart.length === 0;
+  if (!buyerCart.length) { target.append(make("p", "", "Your cart is empty. Add produce from a farmer's listing.")); return; }
+  buyerCart.forEach(row => {
+    const line = make("article", "buyer-cart-row");
+    const detail = make("div");
+    detail.append(make("strong", "", row.crop), make("small", "", row.quantityQtl + " quintals × ₹" + row.pricePerQtl.toLocaleString("en-IN") + " / qtl"));
+    const controls = make("div");
+    controls.append(make("strong", "", "₹" + (row.quantityQtl * row.pricePerQtl).toLocaleString("en-IN", {maximumFractionDigits:2})));
+    const remove = make("button", "", "Remove");
+    remove.type = "button";
+    remove.addEventListener("click", () => { buyerCart = buyerCart.filter(item => item.listingId !== row.listingId); renderBuyerCart(); });
+    controls.append(remove);
+    line.append(detail, controls);
+    target.append(line);
+  });
+}
+function addListingToCart(item, quantity) {
+  const existing = buyerCart.find(row => row.listingId === item.id);
+  const alreadyAdded = existing ? existing.quantityQtl : 0;
+  if (!Number.isFinite(quantity) || quantity <= 0 || quantity + alreadyAdded > Number(item.remainingQtl || 0)) {
+    throw new Error("Enter a valid quantity within the available amount.");
+  }
+  if (existing) existing.quantityQtl = Math.round((existing.quantityQtl + quantity) * 100) / 100;
+  else buyerCart.push({listingId:item.id,crop:item.crop,quantityQtl:quantity,pricePerQtl:Number(item.pricePerQtl),remainingQtl:Number(item.remainingQtl),district:item.district,village:item.village || ""});
+  renderBuyerCart();
+}
 async function loadMarketplace() {
   const target = document.getElementById("buyerListings");
   const statusEl = document.getElementById("buyerListingStatus");
@@ -188,32 +230,100 @@ async function loadMarketplace() {
   statusEl.textContent = "Loading farmer produce listings…";
   try {
     const data = await api("/api/marketplace/listings");
-    if (!data.listings.length) { statusEl.textContent = "No farmer listings yet. Please check again soon."; return; }
-    statusEl.textContent = data.listings.length + " produce listings available.";
-    data.listings.forEach(item => {
+    marketplaceListings = data.listings || [];
+    const visibleListings = activeBuyerCropFilter
+      ? marketplaceListings.filter(item => String(item.crop || "").toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
+      : marketplaceListings;
+    if (!visibleListings.length) {
+      statusEl.textContent = activeBuyerCropFilter
+        ? "No farmer listing found for " + activeBuyerCropFilter + " yet. Browse all available produce below."
+        : "No farmer listings yet. Please check again soon.";
+      if (activeBuyerCropFilter) {
+        const clear = make("button", "btn btn-outline", "Show all produce");
+        clear.type = "button";
+        clear.addEventListener("click", () => { activeBuyerCropFilter = ""; loadMarketplace(); });
+        target.append(clear);
+      }
+      return;
+    }
+    statusEl.textContent = visibleListings.length + " produce listings available." + (activeBuyerCropFilter ? " Filtered by " + activeBuyerCropFilter + "." : "");
+    if (activeBuyerCropFilter) {
+      const clear = make("button", "btn btn-outline", "Show all produce");
+      clear.type = "button";
+      clear.addEventListener("click", () => { activeBuyerCropFilter = ""; loadMarketplace(); });
+      target.append(clear);
+    }
+    visibleListings.forEach(item => {
       const card = make("article", "buyer-listing-card");
       card.append(make("h4", "", item.crop));
       card.append(make("p", "", (item.village ? item.village + ", " : "") + item.district));
       card.append(make("p", "", "Seller: " + (item.sellerName || "AGRIGROW farmer")));
       card.append(make("p", "", "Available: " + Number(item.remainingQtl || 0).toLocaleString("en-IN") + " quintals"));
-      const price = make("strong", "", "₹" + Number(item.pricePerQtl).toLocaleString("en-IN") + " / quintal");
-      card.append(price);
+      card.append(make("strong", "", "₹" + Number(item.pricePerQtl).toLocaleString("en-IN") + " / quintal"));
       const qty = document.createElement("input");
-      qty.type = "number"; qty.min = "0.01"; qty.max = String(item.remainingQtl || 0); qty.step = "0.01"; qty.placeholder = "Quantity to buy (quintals)"; qty.setAttribute("aria-label","Quantity to buy in quintals");
-      const button = make("button", "btn", "Request to buy");
+      qty.type = "number"; qty.min = "0.01"; qty.max = String(item.remainingQtl || 0); qty.step = "0.01"; qty.placeholder = "Quantity in quintals"; qty.setAttribute("aria-label","Quantity to buy in quintals");
+      const button = make("button", "btn", "Add to cart");
       button.type = "button";
-      button.addEventListener("click", async () => {
-        button.disabled = true;
+      button.addEventListener("click", () => {
         try {
-          const order = await api("/api/marketplace/orders", { method: "POST", body: JSON.stringify({ listingId: item.id, quantityQtl: Number(qty.value) }) });
-          statusEl.textContent = order.message || "Purchase request sent.";
-          await loadMarketplace(); await loadOrders();
-        } catch (err) { statusEl.textContent = err.message; button.disabled = false; }
+          addListingToCart(item, Number(qty.value));
+          statusEl.textContent = item.crop + " added to your cart.";
+          qty.value = "";
+        } catch (err) { statusEl.textContent = err.message; }
       });
       card.append(qty, button);
       target.append(card);
     });
   } catch (err) { statusEl.textContent = err.message; }
+}
+function openBuyerCheckout() {
+  if (!buyerCart.length) return;
+  const summary = document.getElementById("buyerCheckoutSummary");
+  const total = buyerCart.reduce((sum,row)=>sum+row.quantityQtl*row.pricePerQtl,0);
+  summary.replaceChildren();
+  buyerCart.forEach(row => summary.append(make("p","",row.crop+" · "+row.quantityQtl+" qtl · ₹"+(row.quantityQtl*row.pricePerQtl).toLocaleString("en-IN",{maximumFractionDigits:2}))));
+  summary.append(make("strong","","Estimated total: ₹"+total.toLocaleString("en-IN",{maximumFractionDigits:2})));
+  document.getElementById("buyerCheckoutStatus").textContent = "";
+  checkoutDialog.showModal();
+}
+async function submitBuyerCheckout(event) {
+  event.preventDefault();
+  const button = document.getElementById("buyerPlaceOrderButton");
+  const statusEl = document.getElementById("buyerCheckoutStatus");
+  if (!buyerCart.length) return;
+  const form = new FormData(checkoutForm);
+  const common = {
+    buyerName:String(form.get("buyerName")||"").trim(),
+    buyerPhone:String(form.get("buyerPhone")||"").trim(),
+    deliveryAddress:String(form.get("deliveryAddress")||"").trim(),
+    deliveryNotes:String(form.get("deliveryNotes")||"").trim(),
+    paymentMethod:String(form.get("paymentMethod")||"pay_on_delivery")
+  };
+  button.disabled = true;
+  statusEl.textContent = "Sending your order request…";
+  let placed = 0;
+  try {
+    for (const row of [...buyerCart]) {
+      await api("/api/marketplace/orders", {
+        method:"POST",
+        body:JSON.stringify({listingId:row.listingId,quantityQtl:row.quantityQtl,...common})
+      });
+      placed++;
+    }
+    buyerCart = [];
+    renderBuyerCart();
+    checkoutForm.reset();
+    statusEl.textContent = "Your order request has been sent.";
+    checkoutDialog.close();
+    const listingStatus = document.getElementById("buyerListingStatus");
+    listingStatus.textContent = placed + " order request(s) sent. The farmer will confirm availability and payment directly.";
+    await Promise.all([loadMarketplace(),loadOrders()]);
+  } catch (err) {
+    statusEl.textContent = placed
+      ? placed + " item(s) were ordered, but another item failed: " + err.message + " Please check My purchase requests before retrying."
+      : err.message;
+    if (placed) { buyerCart = buyerCart.slice(placed); renderBuyerCart(); await loadOrders(); }
+  } finally { button.disabled = false; }
 }
 async function loadOrders() {
   const target = currentRole === "buyer" ? document.getElementById("buyerOrders") : document.getElementById("farmerBuyerOrders");
@@ -282,6 +392,14 @@ if (!configured()) {
     auth = getAuth(app);
     onAuthStateChanged(auth, showSignedIn);
     roleModeSelect?.addEventListener("change", async () => { try { await saveRole(roleModeSelect.value); } catch (err) { setStatus(err.message); roleModeSelect.value = currentRole || "farmer"; } });
+    document.getElementById("buyerCheckoutButton")?.addEventListener("click", openBuyerCheckout);
+    document.getElementById("buyerCheckoutClose")?.addEventListener("click", () => checkoutDialog.close());
+    checkoutForm?.addEventListener("submit", submitBuyerCheckout);
+    window.addEventListener("agrigrow:filter-marketplace", event => {
+      const wanted = String(event.detail?.crop || "").toLowerCase();
+      activeBuyerCropFilter = wanted;
+      if (currentRole === "buyer") loadMarketplace();
+    });
     document.getElementById("agrigrowSignIn").addEventListener("click", () => { authMode = "signin"; });
     document.getElementById("agrigrowSignUp").addEventListener("click", () => { authMode = "signup"; });
     authForm.addEventListener("submit", async event => {

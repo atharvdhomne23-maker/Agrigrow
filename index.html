@@ -1807,7 +1807,7 @@
         const langSelect = document.getElementById("langSelect");
         const shelfCards = document.querySelectorAll(".crop-art-card");
         const navTabs = document.querySelectorAll(".nav-tab:not(#navCalculator)");
-        document.getElementById("navLogin").addEventListener("click", () => showPage("loginSection"));
+        document.getElementById("navLogin").addEventListener("click", () => showPage(window.AGRIGROW_ROLE === "buyer" ? "buyerSection" : window.AGRIGROW_ROLE === "farmer" ? "accountSection" : "loginSection"));
         document.getElementById("openLoginFromAccount").addEventListener("click", () => showPage("loginSection"));
 
         function syncCropHighlight() {
@@ -1909,6 +1909,9 @@
         }
 
         function showPage(targetId) {
+            const role = window.AGRIGROW_ROLE || null;
+            if (role === "farmer" && targetId === "buyerSection") targetId = "accountSection";
+            if (role === "buyer" && ["accountSection", "farmerChatSection"].includes(targetId)) targetId = "buyerSection";
             document.querySelectorAll(".page-view").forEach(view => {
                 view.classList.toggle("active", view.id === targetId);
             });

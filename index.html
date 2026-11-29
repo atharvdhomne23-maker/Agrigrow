@@ -843,6 +843,46 @@
             <h2 class="section-heading" id="chatHeading">💬 Farmer Chat & Truck Pool</h2>
             <p class="section-sub" id="chatSubheading">Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)</p>
 
+            <section class="info-box" style="margin:16px 0;">
+                <h3>Farmer account</h3>
+                <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
+                <div id="agrigrowAuthActions">
+                    <form id="agrigrowAuthForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <input id="agrigrowEmail" type="email" placeholder="Email address" autocomplete="email" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input id="agrigrowPassword" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" minlength="6" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <button class="btn" id="agrigrowSignIn" type="submit">Sign in</button>
+                        <button class="btn" id="agrigrowSignUp" type="submit">Create account</button>
+                    </form>
+                </div>
+                <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
+            </section>
+
+            <section id="agrigrowCollaboration" hidden>
+                <section class="info-box" style="margin:16px 0;">
+                    <h3>Create a shared truck pool</h3>
+                    <form id="agrigrowPoolForm" style="display:grid;gap:10px;">
+                        <input name="crop" placeholder="Crop (e.g. Onion)" required maxlength="50" style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input name="quantityQtl" type="number" min="1" max="10000" step="0.1" placeholder="Your quantity in quintals" required style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input name="district" placeholder="District" required maxlength="80" style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input name="mandi" placeholder="Target mandi" required maxlength="100" style="padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input name="departureDate" type="date" aria-label="Departure date">
+                        <button class="btn" type="submit">Create truck pool</button>
+                    </form>
+                </section>
+                <section class="info-box" style="margin:16px 0;">
+                    <h3>Open farmer truck pools</h3>
+                    <div id="agrigrowPoolList" style="display:grid;gap:10px;"></div>
+                </section>
+                <section id="agrigrowMessagePanel" class="info-box" style="margin:16px 0;" hidden>
+                    <h3>Pool messages</h3>
+                    <div id="agrigrowMessages" class="chat-box" aria-live="polite"></div>
+                    <form id="agrigrowMessageForm" class="chat-input-row">
+                        <input id="agrigrowMessageInput" type="text" placeholder="Write a message to this pool…" maxlength="1000" required>
+                        <button class="btn" type="submit">Send</button>
+                    </form>
+                </section>
+            </section>
+
             <div id="chatMessages" class="chat-box"></div>
 
             <div class="chat-chips" id="chatChips">
@@ -1444,21 +1484,8 @@
             const q = intentOrText.toLowerCase();
 
             if (intentOrText === "join" || q.includes("pool") || q.includes("join") || q.includes("गट") || q.includes("पूल")) {
-                collectiveToggle.checked = true;
-                renderMarkets();
-                const updated = getCalculations();
-                const bestAfter = updated.results.reduce((b, c) => c.netProfit > b.netProfit ? c : b);
-                appendChatMessage(
-                    "AGRIGROW",
-                    translations[currentLang].joinSuccess(
-                        updated.quantity,
-                        updated.crop.name[currentLang],
-                        bestAfter.location,
-                        bestAfter.savedTransport.toLocaleString("en-IN"),
-                        bestAfter.netProfit.toLocaleString("en-IN")
-                    ),
-                    false
-                );
+                appendChatMessage("AGRIGROW", "To collaborate with other farmers, sign in to your account and create or join a shared truck pool in the section above.", false);
+                showPage("farmerChatSection");
                 return;
             }
 
@@ -1508,25 +1535,8 @@
         });
 
         joinGroupBtn.addEventListener("click", function () {
-            collectiveToggle.checked = true;
-            renderMarkets();
-
-            const t = translations[currentLang];
-            const { crop, quantity, results } = getCalculations();
-            const bestMarket = results.reduce((best, current) =>
-                current.netProfit > best.netProfit ? current : best
-            );
-
-            const msgText = t.joinSuccess(
-                quantity,
-                crop.name[currentLang],
-                bestMarket.location,
-                bestMarket.savedTransport.toLocaleString("en-IN"),
-                bestMarket.netProfit.toLocaleString("en-IN")
-            );
-            joinMessage.textContent = msgText;
-            joinMessage.style.display = "block";
-            appendChatMessage("AGRIGROW", msgText, false);
+            showPage("farmerChatSection");
+            appendChatMessage("AGRIGROW", "To join a real shared truck pool, sign in to your farmer account and choose an open pool below.", false);
         });
 
         langSelect.addEventListener("change", () => {
@@ -1586,5 +1596,7 @@
         renderInitialChat();
         loadLiveMarketPrices();
     </script>
+    <script src="/firebase-config.js"></script>
+    <script type="module" src="/firebase-client.js"></script>
 </body>
 </html>

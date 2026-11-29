@@ -1,7 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
   getAuth, onAuthStateChanged, createUserWithEmailAndPassword,
-  signInWithEmailAndPassword, signOut
+  signInWithEmailAndPassword, sendPasswordResetEmail, signOut
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 const config = window.AGRIGROW_FIREBASE_CONFIG || {};
@@ -10,6 +10,7 @@ const authForm = document.getElementById("agrigrowAuthForm");
 const emailInput = document.getElementById("agrigrowEmail");
 const passwordInput = document.getElementById("agrigrowPassword");
 const signOutButton = document.getElementById("agrigrowSignOut");
+const resetPasswordButton = document.getElementById("agrigrowResetPassword");
 const authActions = document.getElementById("agrigrowAuthActions");
 const collaboration = document.getElementById("agrigrowCollaboration");
 const poolForm = document.getElementById("agrigrowPoolForm");
@@ -166,6 +167,12 @@ if (!configured()) {
         authForm.reset();
       } catch (err) { setStatus(err.message); }
       finally { buttons.forEach(button => { button.disabled = false; }); }
+    });
+    resetPasswordButton.addEventListener("click", async () => {
+      const email = emailInput.value.trim();
+      if (!email) { setStatus("Enter your email address first, then tap Forgot password."); emailInput.focus(); return; }
+      try { await sendPasswordResetEmail(auth, email); setStatus("Password reset email sent. Check your inbox."); }
+      catch (err) { setStatus(err.message); }
     });
     signOutButton.addEventListener("click", () => signOut(auth));
     profileForm.addEventListener("submit", async event => {

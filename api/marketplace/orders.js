@@ -23,8 +23,15 @@ module.exports = async function handler(req, res) {
       const body = req.body || {};
       const listingId = String(body.listingId || "").trim();
       const quantityQtl = Number(body.quantityQtl);
-      if (!listingId || !Number.isFinite(quantityQtl) || quantityQtl <= 0 || quantityQtl > 100000) {
-        return res.status(400).json({ error: "Enter a valid order quantity." });
+      const paymentMethod = String(body.paymentMethod || "pay_on_delivery");
+      const buyerName = String(body.buyerName || "").trim().slice(0, 100);
+      const buyerPhone = String(body.buyerPhone || "").trim().slice(0, 20);
+      const deliveryAddress = String(body.deliveryAddress || "").trim().slice(0, 500);
+      const deliveryNotes = String(body.deliveryNotes || "").trim().slice(0, 300);
+      const allowedPayments = ["upi_direct", "pay_on_delivery", "bank_transfer"];
+      if (!listingId || !Number.isFinite(quantityQtl) || quantityQtl <= 0 || quantityQtl > 100000 ||
+          !allowedPayments.includes(paymentMethod) || !buyerName || !/^\\+?[0-9\\s-]{10,16}$/.test(buyerPhone) || !deliveryAddress) {
+        return res.status(400).json({ error: "Enter valid buyer details, delivery address, quantity and payment option." });
       }
       const listingRef = db.collection("produceListings").doc(listingId);
       const orderRef = db.collection("buyerOrders").doc();
@@ -44,12 +51,14 @@ module.exports = async function handler(req, res) {
           listingId, crop: item.crop, quantityQtl, pricePerQtl: Number(item.pricePerQtl), totalAmount: amount,
           buyerUid: user.uid, sellerUid: item.sellerUid, sellerName: item.sellerName || "Farmer",
           district: item.district, village: item.village || "", status: "requested",
+          buyerName, buyerPhone, deliveryAddress, deliveryNotes,
+          paymentMethod, paymentStatus: "pending_manual",
           createdAt: getAdmin().firestore.FieldValue.serverTimestamp()
         };
         tx.set(orderRef, order);
         return { id: orderRef.id, ...order };
       });
-      return res.status(201).json({ order: result, message: "Purchase request sent to the farmer. Payment is arranged directly with the seller." });
+      return res.status(201).json({ order: result, message: "Order request sent to the farmer. Payment is not collected by AGRIGROW; coordinate payment directly with the seller." });
     }
     res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "Method not allowed" });

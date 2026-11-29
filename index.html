@@ -10,35 +10,22 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-                    :root {
-                --cream: #ebe6dc;
-                --cream-card: #f7f4ed;
-                --surface: #ffffff;
-                --ink: #16181d;
-                --muted: #6b6860;
-                --cobalt: #1a3a8a;
-                --cobalt-soft: #e0eaff;
-                --forest: #164e34;
-                --forest-soft: #dcfce7;
-                --terracotta: #c2410c;
-                --amber-soft: #fef3c7;
-                --border: rgba(22, 24, 29, 0.11);
-                --nav-bg: transparent;
-                --nav-text: #ffffff;
-            }
+    <style> 
+        :root {
             --cream: #ebe6dc;
             --cream-card: #f7f4ed;
             --surface: #ffffff;
             --ink: #16181d;
             --muted: #6b6860;
-                            --cobalt-soft: #e0eaff;
-
+            --cobalt: #1a3a8a;
+            --cobalt-soft: #e0eaff;
             --forest: #164e34;
             --forest-soft: #dcfce7;
             --terracotta: #c2410c;
             --amber-soft: #fef3c7;
             --border: rgba(22, 24, 29, 0.11);
+            --nav-bg: transparent;
+            --nav-text: #ffffff;
         }
         * {
             box-sizing: border-box;
@@ -635,33 +622,9 @@
         }
 
         @media (max-width: 640px) {
-                        .topbar {
-                max-width: 1120px;
-                margin: 0 auto;
-                padding: 20px 24px 10px;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                gap: 16px;
-                flex-wrap: wrap;
-                background: transparent;
-                color: var(--nav-text);
-            }
-            .nav-tab {
-                background: none;
-                border: none;
-                padding: 4px 0;
-                font-family: inherit;
-                font-size: 0.76rem;
-                font-weight: 700;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                color: var(--nav-text);
-                cursor: pointer;
-                border-bottom: 2px solid transparent;
-                transition: color 0.15s ease, border-color 0.15s ease;
-            }
+            .topbar {
                 padding: 16px 16px 8px;
+                gap: 10px;
             }
             .hero {
                 padding: 18px 16px 28px;
@@ -683,6 +646,9 @@
             }
             .btn {
                 width: 100%;
+            }
+            .chat-input-row {
+                flex-wrap: wrap;
             }
         }
     </style>
@@ -757,7 +723,7 @@
 
                 <!-- Soybean Card -->
                 <button type="button" class="crop-art-card" data-crop="soybean" aria-label="Select Soybean">
-                    <img class="crop-img" src="images/soybean.jpg" alt="Soybean" />
+                    <svg class="crop-img" viewBox="0 0 150 210" role="img" aria-label="Soybean pods" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="210" fill="#d8e3c7"/><path d="M28 150C18 116 37 63 66 48c23-12 44 2 42 28-3 35-29 75-58 83-10 3-18 0-22-9Z" fill="#6b8e43" stroke="#365d2a" stroke-width="4"/><path d="M64 166c-8-35 11-82 39-100 23-15 43-2 41 24-3 34-27 70-54 80-12 4-22 2-26-4Z" fill="#83a85a" stroke="#365d2a" stroke-width="4"/><g fill="#d9c58c" stroke="#8c7747" stroke-width="2"><ellipse cx="53" cy="95" rx="9" ry="12"/><ellipse cx="69" cy="120" rx="9" ry="12"/><ellipse cx="102" cy="100" rx="9" ry="12"/><ellipse cx="121" cy="125" rx="9" ry="12"/></g></svg>
                     <span class="crop-card-tag"><span>Soybean</span><span>🌱</span></span>
                 </button>
 
@@ -906,14 +872,14 @@
                 </div>
                 <div class="info-box">
                     <h3>Our Solution</h3>
-                    <p>AGRIGROW compares live mandi prices, calculates transport costs to show true net profit, and lets nearby farmers pool trucks to sell collectively.</p>
+                    <p>AGRIGROW displays government-reported daily mandi prices, helps farmers compare options, and provides tools to coordinate shared transport. The profit simulator is a prototype until verified route and freight data are connected.</p>
                 </div>
             </section>
 
             <section class="info-grid">
                 <div class="info-box">
                     <h3>📊 Live Mandi Tracker</h3>
-                    <p>Compares crop rates across nearby APMC yards and local mandis in seconds.</p>
+                    <p>Displays available government-reported daily crop prices from the AGMARKNET mandi dataset.</p>
                 </div>
                 <div class="info-box">
                     <h3>🚚 Transport Calculator</h3>
@@ -1002,7 +968,7 @@
                 speechLang: "mr-IN",
                 nav: { home: "मुख्यपृष्ठ", mandi: "बाजारभाव", chat: "शेतकरी संवाद", about: "आमच्याबद्दल", help: "मदत" },
                 headerSubtitle: "शेतकऱ्यांसाठी पारदर्शक बाजार आणि योग्य उत्पन्न",
-                simHeading: "लाइव्ह बाजारभाव सिम्युलेटर",
+                simHeading: "बाजारभावाचा डेमो सिम्युलेटर",
                 simSubheading: "बाजारभाव आणि निव्वळ नफा तपासा",
                 cropLabel: "१. तुमचे पीक निवडा:",
                 qtyLabel: "२. एकूण माल (क्विंटल):",
@@ -1040,7 +1006,7 @@
                 speechLang: "hi-IN",
                 nav: { home: "होम", mandi: "मंडी भाव", chat: "किसान चैट", about: "हमारे बारे में", help: "मदद" },
                 headerSubtitle: "किसानों के लिए पारदर्शी मंडी और सही आय",
-                simHeading: "लाइव मंडी भाव सिम्युलेटर",
+                simHeading: "मंडी भाव डेमो सिम्युलेटर",
                 simSubheading: "मंडी भाव और शुद्ध मुनाफा देखें",
                 cropLabel: "१. अपनी फसल चुनें:",
                 qtyLabel: "२. फसल की मात्रा (क्विंटल):",

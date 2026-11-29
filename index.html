@@ -1983,8 +1983,12 @@
             const photoCredit = cropPhotoData[key];
             const creditLine = document.getElementById("cropDialogPhotoCredit");
             if (creditLine) {
-                const filePage = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(photoCredit.file).replace(/%20/g,"_");
-                creditLine.innerHTML = 'Photo: <a href="'+filePage+'" target="_blank" rel="noopener noreferrer">'+photoCredit.author+'</a> · '+photoCredit.license+' · Wikimedia Commons';
+                if (photoCredit) {
+                    const filePage = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(photoCredit.file).replace(/%20/g,"_");
+                    creditLine.innerHTML = 'Photo: <a href="'+filePage+'" target="_blank" rel="noopener noreferrer">'+photoCredit.author+'</a> · '+photoCredit.license+' · Wikimedia Commons';
+                } else {
+                    creditLine.textContent = "Crop illustration";
+                }
             }
             const best=Math.max(...crop.markets.map(m=>m.price));
             document.getElementById("cropDialogBestRate").textContent="₹"+best.toLocaleString("en-IN")+" / qtl";
@@ -1994,7 +1998,7 @@
             const liveMarkets=document.getElementById("cropDialogLiveMarkets");
             liveStatus.textContent="Loading official government-reported prices…";
             liveMarkets.innerHTML="";
-            cropDetailsDialog.showModal();
+            if (!cropDetailsDialog.open) cropDetailsDialog.showModal();
             const names={wheat:"Wheat",onion:"Onion",tomato:"Tomato",soybean:"Soyabean",rice:"Rice",potato:"Potato",jowar:"Jowar",cotton:"Cotton",tur:"Arhar (Tur)",sugarcane:"Sugarcane",pomegranate:"Pomegranate",maize:"Maize",bajra:"Bajra",gram:"Chana",moong:"Green Gram",urad:"Black Gram",groundnut:"Groundnut",mustard:"Mustard",grapes:"Grapes",banana:"Banana",orange:"Orange",garlic:"Garlic",okra:"Bhindi",brinjal:"Brinjal",cauliflower:"Cauliflower"};
             fetch("/api/market-prices?state=Maharashtra&commodity="+encodeURIComponent(names[key]||crop.name.en)+"&limit=30").then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error||"Official market prices are temporarily unavailable.");return data;}).then(data=>{
                 if(!cropDetailsDialog.open || cropSelect.value!==key) return;
@@ -2165,7 +2169,9 @@
         // Bind calculator controls once, outside page navigation.
         const calculatorDialog = document.getElementById("calculatorDialog");
         document.getElementById("navCalculator").addEventListener("click", () => {
-            if (renderMarkets()) calculatorDialog.showModal();
+            // The calculator must open even when the current quantity needs correction.
+            renderMarkets();
+            if (!calculatorDialog.open) calculatorDialog.showModal();
         });
         document.getElementById("calculatorClose").addEventListener("click", () => calculatorDialog.close());
         calculatorDialog.addEventListener("click", event => {

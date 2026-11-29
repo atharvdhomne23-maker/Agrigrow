@@ -823,6 +823,72 @@
         .calculator-dialog .crop-dialog-footer .btn { min-height:52px; background:#236b39; font-weight:850; }
         @media(max-width:520px) { #navCalculator { padding:8px 12px; } .calculator-dialog .pool-toggle { font-size:13px; } }
 
+
+        /* Consistent animated interactions across the full navigation */
+        .nav-tabs .nav-tab {
+            position:relative;
+            display:inline-flex;
+            align-items:center;
+            justify-content:center;
+            min-height:44px;
+            padding:10px 16px;
+            border:1px solid transparent;
+            border-radius:999px;
+            background:transparent;
+            color:var(--nav-text);
+            transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.8,.2,1);
+            will-change:transform;
+        }
+        .nav-tabs .nav-tab:hover,
+        .nav-tabs .nav-tab:focus-visible {
+            transform:translateY(-3px);
+            border-color:#b9d7b4;
+            background:#f1f8ed;
+            color:#236b39;
+            box-shadow:0 7px 16px rgba(35,107,57,.12);
+            outline:none;
+        }
+        .nav-tabs .nav-tab.active {
+            border-color:#b9d7b4;
+            border-radius:999px;
+            background:#f1f8ed;
+            color:#236b39;
+            box-shadow:inset 0 -2px 0 #39834a;
+        }
+        .nav-tabs .nav-tab.active:hover {
+            transform:translateY(-3px);
+            background:#e1f0da;
+            box-shadow:0 7px 16px rgba(35,107,57,.12),inset 0 -2px 0 #39834a;
+        }
+        #navCalculator { transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.8,.2,1); }
+        #navCalculator:hover,#navCalculator:focus-visible { transform:translateY(-3px); box-shadow:0 7px 16px rgba(35,107,57,.15); }
+        .lang-select {
+            transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease,transform .2s ease;
+        }
+        .lang-select:hover,.lang-select:focus-visible {
+            border-color:#9fc99a;
+            background:#f4faf0;
+            box-shadow:0 5px 13px rgba(35,107,57,.09);
+            outline:none;
+        }
+        .login-icon-button {
+            transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s cubic-bezier(.2,.8,.2,1);
+        }
+        .login-icon-button:hover,.login-icon-button:focus-visible {
+            transform:translateY(-3px) scale(1.04);
+            border-color:#a9d0a2;
+            background:#eff8e9;
+            box-shadow:0 7px 17px rgba(35,107,57,.15);
+            outline:none;
+        }
+        .nav-tabs .nav-tab:active,#navCalculator:active,.login-icon-button:active {
+            transform:translateY(0) scale(.97);
+        }
+        @media(prefers-reduced-motion:reduce) {
+            .nav-tabs .nav-tab,#navCalculator,.lang-select,.login-icon-button { transition:none!important; }
+            .nav-tabs .nav-tab:hover,#navCalculator:hover,.login-icon-button:hover { transform:none; }
+        }
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>

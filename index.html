@@ -1021,6 +1021,33 @@
         .crop-photo-credit{display:block;margin:-6px 0 16px;color:#68776b;font-size:11px;line-height:1.5}
         .crop-photo-credit a{color:#176b3a;text-decoration:underline}
 
+
+        .buyer-cart-panel{border:1px solid #cfe2c8;background:#f5faf1}
+        .buyer-cart-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .buyer-cart-heading h3{margin:0}
+        .buyer-cart-heading .section-sub{margin:4px 0 0}
+        .buyer-cart-items{display:grid;gap:9px;margin:12px 0}
+        .buyer-cart-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid #dce9d6;border-radius:12px;background:#fff}
+        .buyer-cart-row strong{display:block;color:#245d32}
+        .buyer-cart-row small{color:#6d7c6e}
+        .buyer-cart-row button{border:0;background:transparent;color:#a33b2a;font-weight:700;cursor:pointer}
+        .buyer-cart-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #d5e4cf;padding:14px 0;margin-bottom:10px}
+        .buyer-cart-total strong{font-size:1.25rem;color:#176b3a}
+        .buyer-checkout-form{display:grid;gap:10px}
+        .buyer-checkout-form>label{font-weight:750;color:#315b3a}
+        .buyer-checkout-form input:not([type=radio]),.buyer-checkout-form textarea{width:100%;padding:12px;border:1px solid #cddfc8;border-radius:10px;font:inherit}
+        .buyer-checkout-summary{padding:12px;border-radius:12px;background:#f2f8ed;color:#2b5634}
+        .buyer-payment-options{display:grid;gap:9px;border:1px solid #d6e5d0;border-radius:12px;padding:12px}
+        .buyer-payment-options legend{font-weight:800;color:#245d32;padding:0 5px}
+        .buyer-payment-choice{display:flex;align-items:flex-start;gap:10px;padding:10px;border:1px solid #e0eadb;border-radius:10px;background:#fff;cursor:pointer}
+        .buyer-payment-choice input{margin-top:4px;accent-color:#176b3a}
+        .buyer-payment-choice strong,.buyer-payment-choice small{display:block}
+        .buyer-payment-choice small{margin-top:3px;color:#6e7d70;line-height:1.4}
+        .buyer-payment-disclaimer{font-size:12px;line-height:1.5;color:#785b2a;background:#fff8e9;border:1px solid #efdfb8;border-radius:10px;padding:11px}
+        .crop-dialog-footer-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+        .crop-dialog-footer-actions .btn-outline{background:#fff;color:#21683a;border:1px solid #9dc49e}
+        @media(max-width:560px){.buyer-cart-heading{align-items:flex-start;flex-direction:column}.buyer-cart-row{align-items:flex-start;flex-direction:column}.crop-dialog-footer-actions>*{width:100%}}
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -1250,7 +1277,7 @@
                 <div id="cropDialogNearby" class="crop-dialog-markets"></div>
                 <div class="crop-dialog-official"><h3>Official Maharashtra market rates</h3><p id="cropDialogLiveStatus" role="status" aria-live="polite">Checking government-reported data…</p><div id="cropDialogLiveMarkets"></div></div>
             </div>
-            <div class="crop-dialog-footer"><button type="button" class="btn" id="cropDialogUseCrop">Use this crop in profit calculator</button></div>
+            <div class="crop-dialog-footer crop-dialog-footer-actions"><button type="button" class="btn btn-outline" id="cropDialogUseCrop">Use in profit calculator</button><button type="button" class="btn" id="cropDialogFindToBuy">🛒 Find sellers & buy</button></div>
         </dialog>
 
         <section class="panel page-view" id="buyerSection" aria-labelledby="buyerTitle">
@@ -1258,14 +1285,38 @@
             <p class="section-sub">Find produce offered by AGRIGROW farmers and request the quantity your business needs.</p>
             <div class="info-box">
                 <h3>Available farm produce</h3>
-                <p class="section-sub">Prices and quantities are provided by sellers. A purchase request reserves the requested quantity; payment and delivery are arranged directly with the farmer.</p>
+                <p class="section-sub">Choose a farmer's listing, add the quantity you need to your cart, then continue to checkout.</p>
                 <div id="buyerListingStatus" role="status" aria-live="polite"></div>
                 <div id="buyerListings" class="buyer-listings"></div>
             </div>
+            <div class="info-box buyer-cart-panel">
+                <div class="buyer-cart-heading"><div><h3>🛒 Your cart</h3><p class="section-sub">Review quantities before sending your order to farmers.</p></div><strong id="buyerCartCount">0 items</strong></div>
+                <div id="buyerCartItems" class="buyer-cart-items"><p>Your cart is empty.</p></div>
+                <div class="buyer-cart-total"><span>Estimated total</span><strong id="buyerCartTotal">₹0</strong></div>
+                <button type="button" class="btn" id="buyerCheckoutButton" disabled>Continue to checkout</button>
+            </div>
             <div class="info-box">
-                <h3>My purchase requests</h3>
+                <h3>My purchase requests & orders</h3>
                 <div id="buyerOrders" class="buyer-orders"></div>
             </div>
+            <dialog id="buyerCheckoutDialog" class="crop-details-dialog buyer-checkout-dialog" aria-labelledby="buyerCheckoutTitle">
+                <div class="crop-dialog-head"><div><span class="crop-dialog-kicker">AGRIGROW BUYER CHECKOUT</span><h2 id="buyerCheckoutTitle">Delivery & payment</h2><p>Confirm your contact details and preferred payment arrangement.</p></div><button type="button" class="crop-dialog-close" id="buyerCheckoutClose" aria-label="Close checkout">×</button></div>
+                <form id="buyerCheckoutForm" class="crop-dialog-body buyer-checkout-form">
+                    <div id="buyerCheckoutSummary" class="buyer-checkout-summary"></div>
+                    <label for="buyerFullName">Full name</label><input id="buyerFullName" name="buyerName" autocomplete="name" required maxlength="100" placeholder="Name of person receiving the order">
+                    <label for="buyerPhone">Mobile number</label><input id="buyerPhone" name="buyerPhone" type="tel" autocomplete="tel" required pattern="\\+?[0-9\\s-]{10,16}" placeholder="10-digit mobile number">
+                    <label for="buyerAddress">Delivery address</label><textarea id="buyerAddress" name="deliveryAddress" required maxlength="500" rows="3" placeholder="House / shop, village, taluka, district, PIN code"></textarea>
+                    <label for="buyerNotes">Delivery notes (optional)</label><textarea id="buyerNotes" name="deliveryNotes" maxlength="300" rows="2" placeholder="Preferred delivery time or other instructions"></textarea>
+                    <fieldset class="buyer-payment-options"><legend>Choose payment arrangement</legend>
+                        <label class="buyer-payment-choice"><input type="radio" name="paymentMethod" value="upi_direct" checked><span><strong>📱 UPI directly to farmer</strong><small>Coordinate UPI payment with the farmer after order confirmation.</small></span></label>
+                        <label class="buyer-payment-choice"><input type="radio" name="paymentMethod" value="pay_on_delivery"><span><strong>💵 Cash on delivery</strong><small>Pay the farmer when produce is delivered or collected.</small></span></label>
+                        <label class="buyer-payment-choice"><input type="radio" name="paymentMethod" value="bank_transfer"><span><strong>🏦 Bank transfer</strong><small>Arrange a direct bank transfer with the farmer.</small></span></label>
+                    </fieldset>
+                    <p class="buyer-payment-disclaimer">AGRIGROW does not process or hold payments in this prototype. No card, UPI PIN or banking credentials are requested. Confirm the final amount and payment details directly with the farmer.</p>
+                    <p id="buyerCheckoutStatus" role="status" aria-live="polite"></p>
+                    <button type="submit" class="btn" id="buyerPlaceOrderButton">Place order request</button>
+                </form>
+            </dialog>
         </section>
 
         <section class="page-view agrigrow-login-page" id="loginSection" aria-labelledby="loginTitle">
@@ -1877,6 +1928,18 @@
         document.getElementById("cropDetailsClose").addEventListener("click",()=>cropDetailsDialog.close());
         cropDetailsDialog.addEventListener("click",event=>{if(event.target===cropDetailsDialog)cropDetailsDialog.close();});
         document.getElementById("cropDialogUseCrop").addEventListener("click",()=>{cropDetailsDialog.close();document.getElementById("quantityInput").focus();document.getElementById("marketList").scrollIntoView({behavior:"smooth",block:"start"});});
+        document.getElementById("cropDialogFindToBuy").addEventListener("click",()=>{
+            cropDetailsDialog.close();
+            if (window.AGRIGROW_ROLE !== "buyer") {
+                const status = document.getElementById("agrigrowAuthStatus");
+                if (status) status.textContent = "Please sign in with a Buyer account to purchase produce.";
+                showPage("loginSection");
+                return;
+            }
+            window.AGRIGROW_BUY_CROP = cropSelect.value;
+            showPage("buyerSection");
+            window.dispatchEvent(new CustomEvent("agrigrow:filter-marketplace", {detail:{crop:cropSelect.value}}));
+        });
         cropSeeAll?.addEventListener("click", () => {
             const expanded = cropShelf.classList.toggle("show-all");
             cropSeeAll.textContent = expanded ? "Show less" : "See all crops";

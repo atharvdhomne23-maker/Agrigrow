@@ -984,6 +984,13 @@
         #roleModeSelect{max-width:170px}
         @media(max-width:700px){#roleModeSelect{max-width:140px}.buyer-listings,.buyer-orders{grid-template-columns:1fr}}
 
+
+        .weight-entry-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(170px,1fr);gap:12px;align-items:stretch}
+        .weight-entry-row input,.weight-entry-row select{width:100%;min-width:0;min-height:58px;padding:12px 16px;border:2px solid #d4e5ce;border-radius:14px;background:#fff;color:#263d2b;font:inherit;font-size:clamp(16px,2vw,21px)}
+        .weight-entry-row input:focus,.weight-entry-row select:focus{outline:3px solid rgba(38,125,62,.16);border-color:#31834a}
+        .weight-error{display:block;color:#b42318;font-weight:600;margin-top:6px}
+        @media(max-width:520px){.weight-entry-row{grid-template-columns:1fr}.weight-entry-row input,.weight-entry-row select{min-height:52px}}
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -1161,20 +1168,18 @@
                 </div>
 
                 <div class="control-group">
-                    <label for="quantityInput" id="qtyLabel">2. Select harvest weight:</label>
-                    <select id="quantityInput" aria-describedby="weightHelp">
-                        <option value="0.1">10 kg</option>
-                        <option value="0.25">25 kg</option>
-                        <option value="0.5">50 kg</option>
-                        <option value="1">1 quintal (100 kg)</option>
-                        <option value="2">2 quintals (200 kg)</option>
-                        <option value="5">5 quintals (500 kg)</option>
-                        <option value="10" selected>10 quintals (1 tonne)</option>
-                        <option value="20">20 quintals (2 tonnes)</option>
-                        <option value="50">50 quintals (5 tonnes)</option>
-                        <option value="100">100 quintals (10 tonnes)</option>
-                    </select>
-                    <small id="weightHelp" class="weight-help">1 quintal = 100 kg. Choose the total weight of your harvest.</small>
+                    <label for="quantityInput" id="qtyLabel">2. Enter your harvest quantity:</label>
+                    <div class="weight-entry-row">
+                        <input id="quantityInput" type="number" inputmode="decimal" min="0.01" max="1000000" step="any" value="10" required aria-describedby="weightHelp" placeholder="Enter quantity">
+                        <select id="weightUnit" aria-label="Select weight unit">
+                            <option value="kg">Kilograms (kg)</option>
+                            <option value="quintal" selected>Quintals (qtl)</option>
+                            <option value="tonne">Tonnes (t)</option>
+                        </select>
+                    </div>
+                    <small id="weightHelp" class="weight-help">Enter any amount, then choose kg, quintals or tonnes. 1 quintal = 100 kg = 0.1 tonne.</small>
+                    <small id="weightError" class="weight-error" role="alert" hidden>Please enter a quantity greater than zero.</small>
+                    <small id="weightConverted" class="weight-help" aria-live="polite">Equivalent: 10 quintals</small>
                 </div>
             </div>
 

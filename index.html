@@ -1165,44 +1165,7 @@
                 </div>
             </nav>
 
-    <!-- Independent navigation fallback: remains available even if another app script fails. -->
-    <script>
-    (() => {
-        document.addEventListener("click", (event) => {
-            const tab = event.target.closest && event.target.closest(".topbar .nav-tab[data-target]");
-            if (!tab) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            let targetId = tab.dataset.target;
-            const role = window.AGRIGROW_ROLE || null;
-            if (role === "farmer" && targetId === "buyerSection") targetId = "accountSection";
-            if (role === "buyer" && ["accountSection", "farmerChatSection"].includes(targetId)) targetId = "buyerSection";
-
-            const target = document.getElementById(targetId);
-            if (!target || !target.classList.contains("page-view")) {
-                console.error("AGRIGROW: navigation section missing:", targetId);
-                return;
-            }
-
-            document.querySelectorAll(".page-view").forEach((view) => {
-                const active = view === target;
-                view.classList.toggle("active", active);
-                view.hidden = !active;
-                view.style.setProperty("display", active ? "block" : "none", "important");
-                view.setAttribute("aria-hidden", String(!active));
-            });
-
-            document.querySelectorAll(".topbar .nav-tab[data-target]").forEach((item) => {
-                const active = item === tab;
-                item.classList.toggle("active", active);
-                if (active) item.setAttribute("aria-current", "page");
-                else item.removeAttribute("aria-current");
-            });
-            window.scrollTo({ top: 0, behavior: "smooth" });
-        }, true);
-    })();
-    </script>
+    <!-- Navigation is handled by the primary showPage() handler below. -->
 
     <header class="hero page-view active" id="topHero">
         <div class="shelf-stage">

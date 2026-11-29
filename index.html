@@ -824,6 +824,12 @@
                 <span class="pool-info" id="poolInfoText">3 nearby farmers already pooling 25 quintals</span>
             </div>
 
+            <div id="liveMarketPanel" style="margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--cream-card);">
+                <h3 style="margin:0 0 6px;color:var(--forest);">Official Mandi Prices · data.gov.in</h3>
+                <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Government-reported daily modal prices. These are shown separately from the demo profit simulator because the source does not provide transport distances.</p>
+                <p id="liveMarketStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:var(--muted);font-size:13px;">Checking official market data…</p>
+                <div id="liveMarketResults" style="display:grid;gap:8px;"></div>
+            </div>
             <div id="marketList" class="market-list"></div>
 
             <div class="action-buttons">
@@ -954,6 +960,7 @@
             },
             mr: {
                 speechLang: "mr-IN",
+                nav: { home: "मुख्यपृष्ठ", mandi: "बाजारभाव", chat: "शेतकरी संवाद", about: "आमच्याबद्दल", help: "मदत" },
                 headerSubtitle: "शेतकऱ्यांसाठी पारदर्शक बाजार आणि योग्य उत्पन्न",
                 simHeading: "लाइव्ह बाजारभाव सिम्युलेटर",
                 simSubheading: "बाजारभाव आणि निव्वळ नफा तपासा",
@@ -991,6 +998,7 @@
             },
             hi: {
                 speechLang: "hi-IN",
+                nav: { home: "होम", mandi: "मंडी भाव", chat: "किसान चैट", about: "हमारे बारे में", help: "मदद" },
                 headerSubtitle: "किसानों के लिए पारदर्शी मंडी और सही आय",
                 simHeading: "लाइव मंडी भाव सिम्युलेटर",
                 simSubheading: "मंडी भाव और शुद्ध मुनाफा देखें",
@@ -1180,11 +1188,13 @@
             const t = translations[lang];
 
                 // Update navigation button labels
-                document.getElementById("navHome").textContent = t.nav.home;
-                document.getElementById("navMandi").textContent = t.nav.mandi;
-                document.getElementById("navChat").textContent = t.nav.chat;
-                document.getElementById("navAbout").textContent = t.nav.about;
-                document.getElementById("navHelp").textContent = t.nav.help;
+                const navLabels = t.nav || translations.en.nav;
+                document.getElementById("navHome").textContent = navLabels.home;
+                document.getElementById("navMandi").textContent = navLabels.mandi;
+                document.getElementById("navChat").textContent = navLabels.chat;
+                document.getElementById("navAbout").textContent = navLabels.about;
+                const navHelp = document.getElementById("navHelp");
+                if (navHelp) navHelp.textContent = navLabels.help;
 
             document.getElementById("simHeading").textContent = t.simHeading;
             document.getElementById("simSubheading").textContent = t.simSubheading;
@@ -1204,7 +1214,8 @@
 
         function getCalculations() {
             const crop = cropPrices[cropSelect.value];
-            const quantity = Math.max(1, Number(quantityInput.value) || 1);
+            const quantity = Math.min(500, Math.max(1, Math.floor(Number(quantityInput.value) || 1)));
+            quantityInput.value = String(quantity);
             const isCollective = collectiveToggle.checked;
 
             const results = crop.markets.map(market => {
@@ -1275,6 +1286,7 @@
             card.addEventListener("click", () => {
                 cropSelect.value = card.dataset.crop;
                 renderMarkets();
+                loadLiveMarketPrices();
                 showPage("simulator");
             });
         });
@@ -1521,13 +1533,58 @@
             applyLanguage(langSelect.value);
             renderInitialChat();
         });
-        cropSelect.addEventListener("change", renderMarkets);
+        cropSelect.addEventListener("change", () => { renderMarkets(); loadLiveMarketPrices(); });
         quantityInput.addEventListener("input", renderMarkets);
         collectiveToggle.addEventListener("change", renderMarkets);
+
+        async function loadLiveMarketPrices() {
+            const status = document.getElementById("liveMarketStatus");
+            const results = document.getElementById("liveMarketResults");
+            const commodityNames = {
+                wheat: "Wheat", onion: "Onion", tomato: "Tomato", soybean: "Soyabean",
+                rice: "Rice", potato: "Potato", jowar: "Jowar", cotton: "Cotton",
+                tur: "Arhar (Tur)", sugarcane: "Sugarcane", pomegranate: "Pomegranate"
+            };
+            const commodity = commodityNames[cropSelect.value] || cropPrices[cropSelect.value].name.en;
+            status.textContent = "Loading government-reported prices for " + commodity + "…";
+            results.innerHTML = "";
+            try {
+                const response = await fetch("/api/market-prices?state=Maharashtra&commodity=" + encodeURIComponent(commodity) + "&limit=30");
+                const payload = await response.json();
+                if (!response.ok) {
+                    status.textContent = payload.setup || payload.error || "Live market data is temporarily unavailable.";
+                    return;
+                }
+                if (!payload.records || !payload.records.length) {
+                    status.textContent = "No reported Maharashtra records were returned for " + commodity + ". Try another crop or check again later.";
+                    return;
+                }
+                status.textContent = "Source: " + payload.source + " · Retrieved " + new Date(payload.fetchedAt).toLocaleString("en-IN") + " · " + payload.count + " records";
+                payload.records.forEach(record => {
+                    const card = document.createElement("div");
+                    card.style.cssText = "display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:10px;";
+                    const left = document.createElement("div");
+                    const name = document.createElement("strong");
+                    name.textContent = (record.market || "Market") + (record.district ? " · " + record.district : "");
+                    const meta = document.createElement("div");
+                    meta.style.cssText = "font-size:12px;color:var(--muted);margin-top:3px;";
+                    meta.textContent = [record.variety, record.arrivalDate].filter(Boolean).join(" · ");
+                    left.append(name, meta);
+                    const price = document.createElement("strong");
+                    price.style.cssText = "color:var(--forest);white-space:nowrap;";
+                    price.textContent = "₹" + Number(record.modalPrice).toLocaleString("en-IN") + " / qtl";
+                    card.append(left, price);
+                    results.appendChild(card);
+                });
+            } catch (error) {
+                status.textContent = "Could not load official market prices. Please check your connection and try again.";
+            }
+        }
 
         // Show initial prices and chat when the page loads
         renderMarkets();
         renderInitialChat();
+        loadLiveMarketPrices();
     </script>
 </body>
 </html>

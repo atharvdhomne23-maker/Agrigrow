@@ -25,6 +25,10 @@ const saleForm = document.getElementById("agrigrowSaleForm");
 const profileStatus = document.getElementById("agrigrowProfileStatus");
 const reportSummary = document.getElementById("agrigrowReportSummary");
 const salesList = document.getElementById("agrigrowSalesList");
+const roleChoice = document.getElementById("agrigrowRoleChoice");
+const roleModeSelect = document.getElementById("roleModeSelect");
+const listingForm = document.getElementById("agrigrowListingForm");
+let currentRole = null;
 let auth = null;
 let activePoolId = null;
 let authMode = "signin";
@@ -92,25 +96,132 @@ function renderReport(data) {
   });
 }
 async function loadReport() { renderReport(await api("/api/farmers/report")); }
-function showSignedIn(user) {
+function applyRoleUi(role) {
+  currentRole = role;
+  window.AGRIGROW_ROLE = role;
+  if (roleModeSelect) { roleModeSelect.hidden = !role; roleModeSelect.value = role || "farmer"; }
+  document.querySelectorAll("[data-buyer-only]").forEach(el => { el.hidden = role !== "buyer"; });
+  const farmerOnly = ["navChat"];
+  farmerOnly.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = role === "buyer"; });
+  const loginTitle = document.getElementById("loginTitle");
+  const loginIntro = document.querySelector(".login-intro");
+  if (loginTitle) loginTitle.textContent = role === "buyer" ? "Welcome back, Buyer!" : "Welcome back, Farmer!";
+  if (loginIntro) loginIntro.textContent = role === "buyer"
+    ? "Find farm produce, request the quantity you need and track your purchase requests."
+    : "Sign in to track your harvest, check your progress and make smarter selling decisions.";
+}
+async function saveRole(role) {
+  const data = await api("/api/account/role", { method: "PUT", body: JSON.stringify({ role }) });
+  applyRoleUi(data.role);
+  if (data.role === "buyer") {
+    await loadMarketplace();
+    if (typeof window.showPage === "function") window.showPage("buyerSection");
+  } else if (data.role === "farmer") {
+    await Promise.all([loadProfile(), loadReport(), loadPools(), loadOrders()]);
+    if (typeof window.showPage === "function") window.showPage("accountSection");
+  }
+  setStatus("You are now using AGRIGROW as a " + data.role + ".");
+}
+async function loadRole() {
+  const data = await api("/api/account/role");
+  return data.role || null;
+}
+async function showSignedIn(user) {
   authActions.hidden = Boolean(user);
   signOutButton.hidden = !user;
-  collaboration.hidden = !user;
-  accountDashboard.hidden = !user;
-  if (loginPrompt) loginPrompt.hidden = Boolean(user);
-  if (resetPasswordButton) resetPasswordButton.hidden = Boolean(user);
-  setStatus(user ? "Signed in as " + (user.email || "farmer") : "Sign in or create a farmer account to access your dashboard and truck pools.");
-  if (user) {
-    if (document.querySelector("#loginSection.page-view.active") && typeof window.showPage === "function") window.showPage("accountSection");
-    Promise.all([loadProfile(), loadReport(), loadPools()]).catch(err => setStatus(err.message));
-  } else {
+  if (!user) {
+    applyRoleUi(null);
+    collaboration.hidden = true;
+    accountDashboard.hidden = true;
+    if (loginPrompt) loginPrompt.hidden = false;
+    setStatus("Sign in or create an AGRIGROW account.");
     poolList.replaceChildren();
     messagePanel.hidden = true;
     activePoolId = null;
     if (messageTimer) clearInterval(messageTimer);
     profileForm.reset(); saleForm.reset(); reportSummary.replaceChildren(); salesList.replaceChildren();
+    return;
   }
+  try {
+    let role = await loadRole();
+    if (!role) {
+      setStatus("Choose Farmer or Buyer above to set up this account mode.");
+      role = roleChoice?.value || "farmer";
+      await saveRole(role);
+      return;
+    }
+    applyRoleUi(role);
+    if (role === "farmer") {
+      collaboration.hidden = false;
+      accountDashboard.hidden = false;
+      if (loginPrompt) loginPrompt.hidden = true;
+      if (resetPasswordButton) resetPasswordButton.hidden = true;
+      await Promise.all([loadProfile(), loadReport(), loadPools(), loadOrders()]);
+      if (document.querySelector("#loginSection.page-view.active") && typeof window.showPage === "function") window.showPage("accountSection");
+    } else {
+      collaboration.hidden = true;
+      accountDashboard.hidden = true;
+      if (loginPrompt) loginPrompt.hidden = true;
+      if (resetPasswordButton) resetPasswordButton.hidden = true;
+      await loadMarketplace();
+      await loadOrders();
+      if (typeof window.showPage === "function") window.showPage("buyerSection");
+    }
+    setStatus("Signed in as " + (user.email || role) + " · " + role + " account");
+  } catch (err) { setStatus(err.message); }
 }
+async function loadMarketplace() {
+  const target = document.getElementById("buyerListings");
+  const statusEl = document.getElementById("buyerListingStatus");
+  if (!target) return;
+  target.replaceChildren();
+  statusEl.textContent = "Loading farmer produce listings…";
+  try {
+    const data = await api("/api/marketplace/listings");
+    if (!data.listings.length) { statusEl.textContent = "No farmer listings yet. Please check again soon."; return; }
+    statusEl.textContent = data.listings.length + " produce listings available.";
+    data.listings.forEach(item => {
+      const card = make("article", "buyer-listing-card");
+      card.append(make("h4", "", item.crop));
+      card.append(make("p", "", (item.village ? item.village + ", " : "") + item.district));
+      card.append(make("p", "", "Seller: " + (item.sellerName || "AGRIGROW farmer")));
+      card.append(make("p", "", "Available: " + Number(item.remainingQtl || 0).toLocaleString("en-IN") + " quintals"));
+      const price = make("strong", "", "₹" + Number(item.pricePerQtl).toLocaleString("en-IN") + " / quintal");
+      card.append(price);
+      const qty = document.createElement("input");
+      qty.type = "number"; qty.min = "0.01"; qty.max = String(item.remainingQtl || 0); qty.step = "0.01"; qty.placeholder = "Quantity to buy (quintals)"; qty.setAttribute("aria-label","Quantity to buy in quintals");
+      const button = make("button", "btn", "Request to buy");
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        try {
+          const order = await api("/api/marketplace/orders", { method: "POST", body: JSON.stringify({ listingId: item.id, quantityQtl: Number(qty.value) }) });
+          statusEl.textContent = order.message || "Purchase request sent.";
+          await loadMarketplace(); await loadOrders();
+        } catch (err) { statusEl.textContent = err.message; button.disabled = false; }
+      });
+      card.append(qty, button);
+      target.append(card);
+    });
+  } catch (err) { statusEl.textContent = err.message; }
+}
+async function loadOrders() {
+  const target = currentRole === "buyer" ? document.getElementById("buyerOrders") : document.getElementById("farmerBuyerOrders");
+  if (!target) return;
+  target.replaceChildren();
+  try {
+    const data = await api("/api/marketplace/orders");
+    if (!data.orders.length) { target.append(make("p", "", "No purchase requests yet.")); return; }
+    data.orders.forEach(order => {
+      const card = make("article", "buyer-order-card");
+      card.append(make("h4", "", order.crop + " · " + order.status));
+      card.append(make("p", "", Number(order.quantityQtl).toLocaleString("en-IN") + " quintals × ₹" + Number(order.pricePerQtl).toLocaleString("en-IN") + " = ₹" + Number(order.totalAmount).toLocaleString("en-IN")));
+      card.append(make("p", "", "Location: " + order.district + (order.village ? ", " + order.village : "")));
+      target.append(card);
+    });
+  } catch (err) { target.append(make("p", "", err.message)); }
+}
+
 async function loadPools() {
   const data = await api("/api/pools");
   poolList.replaceChildren();
@@ -160,6 +271,7 @@ if (!configured()) {
     const app = initializeApp(config);
     auth = getAuth(app);
     onAuthStateChanged(auth, showSignedIn);
+    roleModeSelect?.addEventListener("change", async () => { try { await saveRole(roleModeSelect.value); } catch (err) { setStatus(err.message); roleModeSelect.value = currentRole || "farmer"; } });
     document.getElementById("agrigrowSignIn").addEventListener("click", () => { authMode = "signin"; });
     document.getElementById("agrigrowSignUp").addEventListener("click", () => { authMode = "signup"; });
     authForm.addEventListener("submit", async event => {
@@ -168,8 +280,14 @@ if (!configured()) {
       const buttons = authForm.querySelectorAll("button");
       buttons.forEach(button => { button.disabled = true; });
       try {
-        if (authMode === "signup") await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
-        else await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+        if (authMode === "signup") {
+          await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+          await saveRole(roleChoice?.value || "farmer");
+        } else {
+          await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+          const existingRole = await loadRole();
+          if (!existingRole) await saveRole(roleChoice?.value || "farmer");
+        }
         authForm.reset();
       } catch (err) { setStatus(err.message); }
       finally { buttons.forEach(button => { button.disabled = false; }); }
@@ -187,6 +305,16 @@ if (!configured()) {
         await api("/api/farmers/me", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(profileForm).entries())) });
         profileStatus.textContent = "Your farmer profile has been saved securely.";
       } catch (err) { profileStatus.textContent = err.message; }
+    });
+    listingForm?.addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = new FormData(listingForm);
+      const statusEl = document.getElementById("agrigrowListingStatus");
+      try {
+        await api("/api/marketplace/listings", { method: "POST", body: JSON.stringify(Object.fromEntries(form.entries())) });
+        listingForm.reset();
+        statusEl.textContent = "Your produce is now listed for buyers.";
+      } catch (err) { statusEl.textContent = err.message; }
     });
     saleForm.addEventListener("submit", async event => {
       event.preventDefault();

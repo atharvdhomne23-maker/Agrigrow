@@ -971,6 +971,19 @@
             }
         }
 
+
+        .role-choice-label{display:block;margin:14px 0 6px;font-weight:700;color:var(--forest)}
+        .role-choice{width:100%;min-height:48px;padding:10px 12px;border:1px solid #b9d4b0;border-radius:10px;background:#f4f9f1;color:#234b2e;font:inherit}
+        .buyer-listings,.buyer-orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
+        .buyer-listing-card,.buyer-order-card{padding:16px;border:1px solid #dce9d7;border-radius:14px;background:#fff}
+        .buyer-listing-card h4,.buyer-order-card h4{margin:0 0 7px;color:#245c32;font-size:18px}
+        .buyer-listing-card p,.buyer-order-card p{margin:5px 0;color:var(--muted)}
+        .buyer-listing-card strong{color:#176b35}
+        .buyer-listing-card input{width:100%;min-height:42px;padding:9px;border:1px solid var(--border);border-radius:8px;margin:8px 0}
+        .buyer-listing-card .btn{width:100%}
+        #roleModeSelect{max-width:170px}
+        @media(max-width:700px){#roleModeSelect{max-width:140px}.buyer-listings,.buyer-orders{grid-template-columns:1fr}}
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -993,6 +1006,7 @@
                 <div class="nav-tabs" aria-label="Main Navigation">
                     <button type="button" class="nav-tab active" data-target="topHero" id="navHome">Home</button>
                     <button type="button" class="nav-tab" data-target="simulator" id="navMandi">Mandi Prices</button>
+                    <button type="button" class="nav-tab" data-target="buyerSection" id="navBuyerMarket" data-buyer-only hidden>Buy Produce</button>
                     <button type="button" class="nav-tab" id="navCalculator" aria-haspopup="dialog">Calculator</button>
                     <button type="button" class="nav-tab" data-target="farmerChatSection" id="navChat">Farmer Chat</button>
                     <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout">About Us</button>
@@ -1000,6 +1014,7 @@
                 </div>
                                 
                     <label for="langSelect">🌐</label>
+                    <select id="roleModeSelect" class="lang-select" aria-label="Switch account type" hidden><option value="farmer">🌾 Farmer mode</option><option value="buyer">🛒 Buyer mode</option></select>
                     <select id="langSelect" class="lang-select" aria-label="Select Language">
                         <option value="en">English</option>
                         <option value="mr">मराठी (Marathi)</option>
@@ -1192,6 +1207,21 @@
             <div class="crop-dialog-footer"><button type="button" class="btn" id="cropDialogUseCrop">Use this crop in profit calculator</button></div>
         </dialog>
 
+        <section class="panel page-view" id="buyerSection" aria-labelledby="buyerTitle">
+            <h2 class="section-heading" id="buyerTitle">🛒 Buyer Marketplace</h2>
+            <p class="section-sub">Find produce offered by AGRIGROW farmers and request the quantity your business needs.</p>
+            <div class="info-box">
+                <h3>Available farm produce</h3>
+                <p class="section-sub">Prices and quantities are provided by sellers. A purchase request reserves the requested quantity; payment and delivery are arranged directly with the farmer.</p>
+                <div id="buyerListingStatus" role="status" aria-live="polite"></div>
+                <div id="buyerListings" class="buyer-listings"></div>
+            </div>
+            <div class="info-box">
+                <h3>My purchase requests</h3>
+                <div id="buyerOrders" class="buyer-orders"></div>
+            </div>
+        </section>
+
         <section class="page-view agrigrow-login-page" id="loginSection" aria-labelledby="loginTitle">
             <div class="login-form-side">
                 <a class="login-brand" href="#" onclick="showPage('topHero');return false;" aria-label="AGRIGROW home">
@@ -1220,7 +1250,9 @@
                         </form>
                     </div>
                     <button class="btn login-secondary login-signout" id="agrigrowSignOut" type="button" hidden>Sign out</button>
-                    <p class="login-footnote">New to AGRIGROW? Create your farmer account to keep your farm details and sales reports together.</p>
+                    <label class="role-choice-label" for="agrigrowRoleChoice">I want to use AGRIGROW as</label>
+                    <select id="agrigrowRoleChoice" class="role-choice"><option value="farmer">🌾 Farmer — sell my harvest</option><option value="buyer">🛒 Buyer — purchase produce</option></select>
+                    <p class="login-footnote">Choose Farmer or Buyer when creating your account. You can switch modes later; each mode has separate tools and permissions.</p>
                     <button class="login-back-button" type="button" onclick="showPage('topHero')">← Back to home</button>
                 </div>
             </div>
@@ -1298,6 +1330,18 @@
                         <label>Date sold<input name="soldOn" type="date" required></label>
                         <button class="btn" type="submit">Add sale to my report</button>
                     </form>
+                    <div class="report-heading"><h3>📦 List produce for buyers</h3><p>Publish available harvest quantities for buyers to request.</p></div>
+                    <form id="agrigrowListingForm" class="farmer-form">
+                        <label>Crop<input name="crop" required maxlength="50" placeholder="e.g. Onion"></label>
+                        <label>Available quantity (quintals)<input name="quantityQtl" type="number" min="0.01" max="100000" step="0.01" required></label>
+                        <label>Price per quintal (₹)<input name="pricePerQtl" type="number" min="1" max="10000000" step="0.01" required></label>
+                        <label>District<input name="district" maxlength="80" required placeholder="e.g. Pune"></label>
+                        <label>Village<input name="village" maxlength="80" placeholder="Your village"></label>
+                        <button class="btn" type="submit">Publish produce listing</button>
+                    </form>
+                    <p id="agrigrowListingStatus" class="form-status" role="status" aria-live="polite"></p>
+                    <div class="report-heading"><h3>🛍️ Buyer requests for my produce</h3></div>
+                    <div id="farmerBuyerOrders" class="buyer-orders"></div>
                     <div id="agrigrowReportSummary" class="report-summary" aria-live="polite"></div>
                     <div id="agrigrowSalesList" class="sales-list"></div>
                 </section>

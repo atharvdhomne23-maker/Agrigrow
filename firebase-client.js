@@ -100,6 +100,8 @@ function applyRoleUi(role) {
   currentRole = role;
   window.AGRIGROW_ROLE = role;
   if (roleModeSelect) { roleModeSelect.hidden = !role; roleModeSelect.value = role || "farmer"; }
+  const roleSetupControls = document.getElementById("roleSetupControls");
+  if (roleSetupControls) roleSetupControls.hidden = Boolean(role);
   document.querySelectorAll("[data-buyer-only]").forEach(el => { el.hidden = role !== "buyer"; });
   const farmerOnly = ["navChat"];
   farmerOnly.forEach(id => { const el = document.getElementById(id); if (el) el.hidden = role === "buyer"; });

@@ -1806,6 +1806,9 @@
         });
 
         const quantityInput = document.getElementById("quantityInput");
+        const weightUnit = document.getElementById("weightUnit");
+        const weightError = document.getElementById("weightError");
+        const weightConverted = document.getElementById("weightConverted");
         const collectiveToggle = document.getElementById("collectiveToggle");
         const marketList = document.getElementById("marketList");
         const joinGroupBtn = document.getElementById("joinGroupBtn");
@@ -1854,10 +1857,26 @@
             renderCropShelf();
         }
 
+        function getHarvestQuantityInQuintals() {
+            const entered = Number(quantityInput.value);
+            const unit = weightUnit.value;
+            const multiplier = unit === "kg" ? 0.01 : unit === "tonne" ? 10 : 1;
+            if (!Number.isFinite(entered) || entered <= 0 || entered > 1000000) {
+                weightError.hidden = false;
+                weightConverted.textContent = "Enter a quantity greater than zero (maximum 1,000,000 units).";
+                return null;
+            }
+            weightError.hidden = true;
+            const quintals = entered * multiplier;
+            const formatted = quintals.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+            weightConverted.textContent = "Equivalent: " + formatted + " quintals";
+            return quintals;
+        }
+
         function getCalculations() {
             const crop = cropPrices[cropSelect.value];
-            const quantity = Math.min(500, Math.max(0.1, Number(quantityInput.value) || 1));
-            quantityInput.value = String(quantity);
+            const quantity = getHarvestQuantityInQuintals();
+            if (quantity === null) return null;
             const isCollective = collectiveToggle.checked;
 
             const results = crop.markets.map(market => {
@@ -1883,7 +1902,9 @@
 
         function renderMarkets() {
             const t = translations[currentLang];
-            const { quantity, isCollective, results } = getCalculations();
+            const calculation = getCalculations();
+            if (!calculation) return false;
+            const { quantity, isCollective, results } = calculation;
 
             // Highlight the market with the highest Net Profit
             const bestNetProfit = Math.max(...results.map(m => m.netProfit));
@@ -1913,6 +1934,7 @@
             syncCropHighlight();
             renderCropShelf();
             joinMessage.style.display = "none";
+            return true;
         }
 
         function showPage(targetId) {
@@ -1930,7 +1952,7 @@
         document.getElementById("calculatorClose").addEventListener("click", () => calculatorDialog.close());
         calculatorDialog.addEventListener("click", event => { if (event.target === calculatorDialog) calculatorDialog.close(); });
         document.getElementById("calculatorRun").addEventListener("click", () => {
-            renderMarkets();
+            if (!renderMarkets()) return;
             calculatorDialog.close();
             document.getElementById("marketList").scrollIntoView({ behavior:"smooth", block:"start" });
         });
@@ -2163,7 +2185,9 @@
             renderInitialChat();
         });
         cropSelect.addEventListener("change", () => { renderMarkets(); renderCropShelf(); loadLiveMarketPrices(); });
+        quantityInput.addEventListener("input", () => { getHarvestQuantityInQuintals(); });
         quantityInput.addEventListener("change", renderMarkets);
+        weightUnit.addEventListener("change", () => { getHarvestQuantityInQuintals(); renderMarkets(); });
         collectiveToggle.addEventListener("change", renderMarkets);
 
         async function loadLiveMarketPrices() {

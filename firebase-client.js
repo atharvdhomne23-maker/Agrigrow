@@ -13,6 +13,7 @@ const signOutButton = document.getElementById("agrigrowSignOut");
 const resetPasswordButton = document.getElementById("agrigrowResetPassword");
 const authActions = document.getElementById("agrigrowAuthActions");
 const collaboration = document.getElementById("agrigrowCollaboration");
+const accountDashboard = document.getElementById("agrigrowAccountDashboard");
 const poolForm = document.getElementById("agrigrowPoolForm");
 const poolList = document.getElementById("agrigrowPoolList");
 const messagePanel = document.getElementById("agrigrowMessagePanel");
@@ -94,6 +95,7 @@ function showSignedIn(user) {
   authActions.hidden = Boolean(user);
   signOutButton.hidden = !user;
   collaboration.hidden = !user;
+  accountDashboard.hidden = !user;
   setStatus(user ? "Signed in as " + (user.email || "farmer") : "Sign in or create a farmer account to access your dashboard and truck pools.");
   if (user) {
     Promise.all([loadProfile(), loadReport(), loadPools()]).catch(err => setStatus(err.message));

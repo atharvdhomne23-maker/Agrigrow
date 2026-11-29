@@ -337,6 +337,13 @@ async function loadOrders() {
       card.append(make("h4", "", order.crop + " · " + order.status));
       card.append(make("p", "", Number(order.quantityQtl).toLocaleString("en-IN") + " quintals × ₹" + Number(order.pricePerQtl).toLocaleString("en-IN") + " = ₹" + Number(order.totalAmount).toLocaleString("en-IN")));
       card.append(make("p", "", "Location: " + order.district + (order.village ? ", " + order.village : "")));
+      const paymentLabels = {upi_direct:"UPI directly to farmer",pay_on_delivery:"Cash on delivery",bank_transfer:"Bank transfer"};
+      card.append(make("p", "", "Payment: " + (paymentLabels[order.paymentMethod] || "Arrange with farmer") + " · " + (order.paymentStatus || "pending")));
+      if (currentRole === "farmer") {
+        card.append(make("p", "", "Buyer: " + (order.buyerName || "Buyer") + " · " + (order.buyerPhone || "No phone provided")));
+        if (order.deliveryAddress) card.append(make("p", "", "Delivery: " + order.deliveryAddress));
+        if (order.deliveryNotes) card.append(make("p", "", "Notes: " + order.deliveryNotes));
+      }
       target.append(card);
     });
   } catch (err) { target.append(make("p", "", err.message)); }

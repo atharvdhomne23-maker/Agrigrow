@@ -39,10 +39,27 @@ async function requireUser(req) {
   }
 }
 
+async function requireRole(req, expectedRole) {
+  const user = await requireUser(req);
+  const snapshot = await getAdmin().firestore().collection("users").doc(user.uid).get();
+  const role = snapshot.exists ? snapshot.data().role : null;
+  if (!role) {
+    const error = new Error("Choose your AGRIGROW account type to continue.");
+    error.statusCode = 403;
+    throw error;
+  }
+  if (role !== expectedRole) {
+    const error = new Error("This area is only available to " + expectedRole + " accounts.");
+    error.statusCode = 403;
+    throw error;
+  }
+  return { ...user, appRole: role };
+}
+
 function sendError(res, error) {
   const status = Number(error.statusCode) || 500;
   if (status >= 500) console.error("AGRIGROW API error:", error.message);
   return res.status(status).json({ error: status >= 500 ? "The service is temporarily unavailable." : error.message });
 }
 
-module.exports = { getAdmin, requireUser, sendError };
+module.exports = { getAdmin, requireUser, requireRole, sendError };

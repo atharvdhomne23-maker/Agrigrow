@@ -2225,14 +2225,29 @@
             });
         });
 
-        // Capture navbar clicks at the navbar itself so no nested element or
-        // other page handler can swallow a navigation action.
-        document.querySelector(".topbar").addEventListener("click", event => {
-            const tab = event.target.closest(".nav-tab[data-target]");
-            if (!tab) return;
+        // Bind each navigation control directly. This avoids delegated-click
+        // conflicts and keeps navigation independent from nested navbar markup.
+        window.showPage = showPage;
+        document.getElementById("navHome").addEventListener("click", event => {
             event.preventDefault();
-            showPage(tab.dataset.target);
-        }, true);
+            showPage("topHero");
+        });
+        document.getElementById("navMandi").addEventListener("click", event => {
+            event.preventDefault();
+            showPage("simulator");
+        });
+        document.getElementById("navBuyerMarket").addEventListener("click", event => {
+            event.preventDefault();
+            showPage("buyerSection");
+        });
+        document.getElementById("navChat").addEventListener("click", event => {
+            event.preventDefault();
+            showPage("farmerChatSection");
+        });
+        document.getElementById("navAbout").addEventListener("click", event => {
+            event.preventDefault();
+            showPage("aboutSection");
+        });
 
         speakBtn.addEventListener("click", function () {
             if (!("speechSynthesis" in window)) {

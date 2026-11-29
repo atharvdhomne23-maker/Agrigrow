@@ -34,7 +34,14 @@ module.exports = async function handler(req, res) {
   if (district) url.searchParams.set("filters[district]", district);
 
   try {
-    const upstream = await fetch(url, { headers: { Accept: "application/json" } });
+    const upstream = await fetch(url, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "AGRIGROW/1.0 (mandi-price-service)"
+      },
+      signal: AbortSignal.timeout(12000)
+    });
     if (!upstream.ok) {
       console.error("data.gov.in returned", upstream.status);
       return res.status(502).json({ error: "The government market-data provider could not complete the request.", providerStatus: upstream.status });
@@ -64,7 +71,12 @@ module.exports = async function handler(req, res) {
       records: normalized
     });
   } catch (error) {
-    console.error("Market data fetch failed:", error.message);
+    console.error("Market data fetch failed:", {
+      name: error.name,
+      message: error.message,
+      causeCode: error.cause && error.cause.code,
+      causeMessage: error.cause && error.cause.message
+    });
     return res.status(502).json({ error: "Unable to reach the government market-data provider. Please try again later." });
   }
 };

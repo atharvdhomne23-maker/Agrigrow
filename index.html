@@ -1111,6 +1111,26 @@
             .home-role-switch { padding:18px; }
             .shelf-cards { justify-content:flex-start; }
         }
+/* Final homepage workspace + crop crate visual repair */
+.home-role-switch { display:grid !important;grid-template-columns:minmax(0,1fr) minmax(280px,360px) !important;align-items:center !important;column-gap:clamp(22px,4vw,54px) !important;row-gap:18px !important;width:100% !important;max-width:100% !important;padding:26px clamp(22px,3vw,38px) !important; }
+.home-role-copy { display:flex !important;align-items:center !important;gap:18px !important;min-width:0 !important;width:100% !important; }
+.home-role-copy > div { flex:1 1 auto !important;min-width:0 !important;width:auto !important; }
+.home-role-copy h3 { display:block !important;width:auto !important;max-width:none !important;margin:0 0 6px !important;font-size:clamp(1.05rem,1.6vw,1.35rem) !important;line-height:1.3 !important;overflow-wrap:normal !important;word-break:normal !important; }
+.home-role-copy p { display:block !important;width:auto !important;max-width:42rem !important;margin:0 !important;font-size:clamp(.88rem,1.1vw,1rem) !important;line-height:1.55 !important;overflow-wrap:normal !important; }
+.home-role-icon { width:64px !important;height:64px !important;flex:0 0 64px !important;font-size:32px !important; }
+.home-preference-controls { display:grid !important;grid-template-columns:1fr !important;grid-column:2 !important;grid-row:1 !important;gap:14px !important;width:100% !important;min-width:0 !important; }
+.home-role-control,.home-language-control { display:grid !important;grid-template-columns:1fr !important;gap:6px !important;width:100% !important;min-width:0 !important; }
+.home-role-control label,.home-language-control label { display:block !important;margin:0 !important;font-size:.82rem !important;line-height:1.35 !important;white-space:normal !important; }
+.home-role-control select,.home-language-control select { display:block !important;grid-column:1 !important;grid-row:auto !important;width:100% !important;max-width:100% !important;min-width:0 !important;margin:0 !important;min-height:48px !important; }
+.shelf-cards { display:flex !important;align-items:stretch !important;justify-content:center !important;gap:18px !important;max-width:100% !important; }
+.crop-art-card { position:relative !important;display:block !important;flex:0 1 190px !important;width:clamp(145px,14vw,190px) !important;height:220px !important;min-width:0 !important;overflow:hidden !important;border:1px solid rgba(31,91,49,.18) !important;border-radius:16px !important;background:#e7f0df !important;box-shadow:0 8px 22px rgba(34,69,39,.12) !important;transition:transform .2s ease,box-shadow .2s ease !important; }
+.crop-art-card:hover { transform:translateY(-7px) !important;box-shadow:0 14px 28px rgba(34,69,39,.18) !important; }
+.crop-art-card.active { outline:3px solid #39834a !important;outline-offset:3px !important;transform:translateY(-5px) !important; }
+.crop-art-card > .crop-photo { display:block !important;width:100% !important;height:100% !important;min-height:0 !important;object-fit:cover !important;object-position:center !important; }
+.crop-card-tag { z-index:2 !important;left:10px !important;right:10px !important;bottom:10px !important;padding:9px 11px !important;border-radius:10px !important;background:rgba(255,255,255,.94) !important;color:#183d27 !important;box-shadow:0 2px 8px rgba(0,0,0,.08) !important;font-size:.78rem !important; }
+.shelf-ledge { height:12px !important;margin-top:8px !important;border-radius:999px !important;background:linear-gradient(90deg,#1d663b,#3f8a4e) !important;box-shadow:0 8px 18px rgba(27,93,48,.15) !important; }
+@media(max-width:820px) { .home-role-switch { grid-template-columns:1fr !important;padding:20px !important; } .home-role-copy { grid-column:1 !important; } .home-preference-controls { grid-column:1 !important;grid-row:auto !important; } .shelf-cards { justify-content:flex-start !important;overflow-x:auto !important;padding:8px 4px 14px !important; } .crop-art-card { flex:0 0 160px !important;width:160px !important;height:190px !important; } }
+@media(max-width:520px) { .home-role-copy { align-items:flex-start !important; } .home-role-icon { width:48px !important;height:48px !important;flex-basis:48px !important;font-size:25px !important; } .home-role-copy h3 { font-size:1rem !important; } .home-role-copy p { font-size:.84rem !important; } }
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -1150,48 +1170,31 @@
             <div class="shelf-cards" id="shelfCards">
                 <!-- Wheat Card -->
                 <button type="button" class="crop-art-card active" data-crop="wheat" aria-label="Select Wheat">
-                                        <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="150" height="210" fill="#1a3a8a"/>
-                        <ellipse cx="75" cy="100" rx="44" ry="62" fill="#f2eadc"/>
-                        <path d="M55 60 Q95 100 55 145" fill="none" stroke="#1a3a8a" stroke-width="10"/>
-                        <circle cx="88" cy="100" r="22" fill="#1a3a8a"/>
-                    </svg>
+                                        <img class="crop-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Wheat%20Field%20Crop.jpg?width=640" alt="Wheat growing in a field" loading="eager" decoding="async">
                     <span class="crop-card-tag"><span>Wheat</span><span>🌾</span></span>
                 </button>
 
                 <!-- Onion Card -->
                 <button type="button" class="crop-art-card" data-crop="onion" aria-label="Select Onion">
-                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="150" height="210" fill="#f3ede2"/>
-                        <path d="M15 35 Q75 10 135 45 M10 65 Q75 35 140 75 M10 95 Q75 65 140 105 M10 125 Q75 95 140 135 M10 155 Q75 125 140 165" fill="none" stroke="#1a3a8a" stroke-width="2" opacity="0.7"/>
-                    </svg>
+                    <img class="crop-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Onion%20cultivation%20in%20a%20field.jpg?width=640" alt="Onions growing in a field" loading="eager" decoding="async">
                     <span class="crop-card-tag"><span>Onion</span><span>🧅</span></span>
                 </button>
 
                 <!-- Tomato Card -->
                 <button type="button" class="crop-art-card" data-crop="tomato" aria-label="Select Tomato">
-                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="150" height="210" fill="#1b1b1d"/>
-                        <circle cx="75" cy="68" r="30" fill="#c2410c"/>
-                        <path d="M0 140 Q40 110 75 135 T150 130 L150 210 L0 210 Z" fill="#d8cfc0"/>
-                        <path d="M0 165 Q50 140 100 160 T150 155 L150 210 L0 210 Z" fill="#9a9182"/>
-                    </svg>
+                    <img class="crop-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Tomato%20-%20plant.jpg?width=640" alt="Tomatoes on a plant" loading="eager" decoding="async">
                     <span class="crop-card-tag"><span>Tomato</span><span>🍅</span></span>
                 </button>
 
                 <!-- Soybean Card -->
                 <button type="button" class="crop-art-card" data-crop="soybean" aria-label="Select Soybean">
-                    <svg class="crop-img" viewBox="0 0 150 210" role="img" aria-label="Soybean pods" xmlns="http://www.w3.org/2000/svg"><rect width="150" height="210" fill="#d8e3c7"/><path d="M28 150C18 116 37 63 66 48c23-12 44 2 42 28-3 35-29 75-58 83-10 3-18 0-22-9Z" fill="#6b8e43" stroke="#365d2a" stroke-width="4"/><path d="M64 166c-8-35 11-82 39-100 23-15 43-2 41 24-3 34-27 70-54 80-12 4-22 2-26-4Z" fill="#83a85a" stroke="#365d2a" stroke-width="4"/><g fill="#d9c58c" stroke="#8c7747" stroke-width="2"><ellipse cx="53" cy="95" rx="9" ry="12"/><ellipse cx="69" cy="120" rx="9" ry="12"/><ellipse cx="102" cy="100" rx="9" ry="12"/><ellipse cx="121" cy="125" rx="9" ry="12"/></g></svg>
+                    <img class="crop-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/CDC%20edamame.jpg?width=640" alt="Soybean pods" loading="eager" decoding="async">
                     <span class="crop-card-tag"><span>Soybean</span><span>🌱</span></span>
                 </button>
 
                 <!-- Rice Card -->
                 <button type="button" class="crop-art-card" data-crop="rice" aria-label="Select Rice">
-                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="150" height="210" fill="#b44b23"/>
-                        <path d="M0 55 Q65 75 45 130 Q30 175 0 185 Z" fill="#f2eadc"/>
-                        <circle cx="105" cy="115" r="34" fill="#f2eadc" opacity="0.9"/>
-                    </svg>
+                    <img class="crop-photo" src="https://commons.wikimedia.org/wiki/Special:FilePath/Rice%20Crops.jpg?width=640" alt="Rice crop growing in a field" loading="eager" decoding="async">
                     <span class="crop-card-tag"><span>Rice</span><span>🍚</span></span>
                 </button>
             </div>

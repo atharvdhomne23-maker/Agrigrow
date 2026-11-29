@@ -673,6 +673,17 @@
         .nav-tab.active,.nav-tab:hover { background:#e5f4df; border-color:var(--forest); color:#17452b; }
         @media(max-width:640px) { .farmer-form { grid-template-columns:1fr; } .farmer-form .btn { width:100%; } }
 
+    
+        #accountSection .farmer-dashboard { margin-top:18px; }
+        #accountSection > .info-box { margin:16px 0; }
+        #accountSection #agrigrowAuthForm { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); align-items:end !important; gap:12px !important; }
+        #accountSection #agrigrowAuthForm input { width:100%; min-width:0 !important; min-height:48px; padding:12px; border:1px solid var(--border); border-radius:10px; font:inherit; }
+        #accountSection #agrigrowResetPassword, #accountSection #agrigrowSignOut { margin-top:10px; }
+        #accountSection .farmer-dashboard { background:#f0f8ed; }
+        #accountSection .report-stat { min-width:0; }
+        #accountSection [hidden], #agrigrowAccountDashboard[hidden] { display:none !important; }
+        #navAccount { border-bottom-color:transparent; }
+
     </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -696,6 +707,7 @@
                     <button type="button" class="nav-tab active" data-target="topHero" id="navHome">Home</button>
                     <button type="button" class="nav-tab" data-target="simulator" id="navMandi">Mandi Prices</button>
                     <button type="button" class="nav-tab" data-target="farmerChatSection" id="navChat">Farmer Chat</button>
+                    <button type="button" class="nav-tab" data-target="accountSection" id="navAccount">Farmer Account</button>
                     <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout">About Us</button>
                     
                 </div>
@@ -826,10 +838,9 @@
             <div id="joinMessage" class="join-message"></div>
         </section>
 
-        <section class="panel page-view" id="farmerChatSection">
-            <h2 class="section-heading" id="chatHeading">💬 Farmer Chat & Truck Pool</h2>
-            <p class="section-sub" id="chatSubheading">Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)</p>
-
+        <section class="panel page-view" id="accountSection">
+            <h2 class="section-heading">👨‍🌾 Farmer Account</h2>
+            <p class="section-sub">Sign in or create your account to manage your farm details and track your selling progress.</p>
             <section class="info-box" style="margin:16px 0;">
                 <h3>🔐 Farmer Login / Create Account</h3>
                 <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
@@ -845,7 +856,8 @@
                 <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
             </section>
 
-            <section id="agrigrowCollaboration" hidden>
+
+            <section id="agrigrowAccountDashboard" hidden>
                 <section class="info-box farmer-dashboard" aria-labelledby="farmerDashboardTitle">
                     <h3 id="farmerDashboardTitle">🌱 My Farmer Dashboard</h3>
                     <p class="section-sub">Your farm details and selling progress, saved to your private account.</p>
@@ -869,6 +881,30 @@
                     <div id="agrigrowReportSummary" class="report-summary" aria-live="polite"></div>
                     <div id="agrigrowSalesList" class="sales-list"></div>
                 </section>
+
+            </section>
+        </section>
+
+        <section class="panel page-view" id="farmerChatSection">
+            <h2 class="section-heading" id="chatHeading">💬 Farmer Chat & Truck Pool</h2>
+            <p class="section-sub" id="chatSubheading">Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)</p>
+
+            <section class="info-box" style="margin:16px 0;">
+                <h3>🔐 Farmer Login / Create Account</h3>
+                <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
+                <div id="agrigrowAuthActions">
+                    <form id="agrigrowAuthForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                        <input id="agrigrowEmail" type="email" placeholder="Email address" autocomplete="email" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <input id="agrigrowPassword" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" minlength="6" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
+                        <button class="btn" id="agrigrowSignIn" type="submit" data-auth-mode="signin">🔑 Login</button>
+                        <button class="btn" id="agrigrowSignUp" type="submit" data-auth-mode="signup">🌾 Create farmer account</button>
+                    </form>
+                </div>
+                <button class="btn" id="agrigrowResetPassword" type="button">Forgot password?</button>
+                <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
+            </section>
+
+            <section id="agrigrowCollaboration" hidden>
                 <section class="info-box" style="margin:16px 0;">
                     <h3>Create a shared truck pool</h3>
                     <form id="agrigrowPoolForm" style="display:grid;gap:10px;">

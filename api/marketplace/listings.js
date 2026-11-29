@@ -6,6 +6,7 @@ module.exports = async function handler(req, res) {
     const user = await requireUser(req);
     const db = getAdmin().firestore();
     if (req.method === "GET") {
+      await requireRole(req, "buyer");
       const snap = await db.collection("produceListings").where("status", "==", "open").limit(100).get();
       const listings = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       return res.status(200).json({ listings });

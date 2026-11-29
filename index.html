@@ -764,6 +764,8 @@
         .market-price { color:#286b3a; }
         @media(max-width:640px) { .crop-shelf { grid-auto-columns:minmax(138px,45vw); } .crop-shelf-heading h3 { font-size:18px; } .crop-shelf.show-all { grid-template-columns:repeat(2,minmax(0,1fr)); } .crop-card-art { min-height:88px; font-size:46px; } }
 
+        .sim-estimate-note { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:18px 0 -8px; padding:11px 14px; border:1px solid #e7d9a9; border-radius:10px; background:#fff9e8; color:#66552b; font-size:12px; line-height:1.5; }
+        .sim-estimate-note strong { color:#725816; font-size:13px; white-space:nowrap; }
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -933,6 +935,7 @@
                 <p id="liveMarketStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:var(--muted);font-size:13px;">Checking official market data…</p>
                 <div id="liveMarketResults" style="display:grid;gap:8px;"></div>
             </div>
+            <div class="sim-estimate-note"><strong>Demo comparison</strong><span>Illustrative rates for exploring the calculator — not live quotations. Check the official data panel above for government-reported prices when available.</span></div>
             <div id="marketList" class="market-list"></div>
 
             <div class="action-buttons">

@@ -801,6 +801,28 @@
         .crop-dialog-footer .btn { width:100%; min-height:50px; border-radius:12px; }
         @media(max-width:520px) { .crop-dialog-head,.crop-dialog-body { padding-left:17px; padding-right:17px; } .crop-dialog-summary { align-items:flex-start; } .crop-dialog-art { width:78px;height:78px;flex-basis:78px; } .crop-dialog-market { align-items:flex-start; } .crop-dialog-market-price { font-size:13px; } .crop-dialog-footer { padding:12px 17px 17px; } }
 
+
+        /* Separate harvest calculator dialog */
+        #navCalculator { border:1px solid #b9d7b4; border-radius:999px; padding:10px 18px; color:#236b39; background:#f1f8ed; font-weight:850; }
+        #navCalculator:hover,#navCalculator:focus-visible { background:#e1f0da; outline:3px solid rgba(50,120,58,.18); }
+        .calculator-dialog { max-width:650px; }
+        .calculator-dialog-body { padding-top:22px; }
+        .calculator-intro { display:flex; align-items:center; gap:14px; padding:15px; margin-bottom:18px; border:1px solid #dcebd5; border-radius:15px; background:#f4faf0; }
+        .calculator-intro>span { display:grid; place-items:center; width:52px; height:52px; flex:0 0 52px; border-radius:14px; background:#e1efd8; font-size:28px; }
+        .calculator-intro strong,.calculator-intro small { display:block; }
+        .calculator-intro strong { color:#285b32; font-size:15px; }
+        .calculator-intro small { margin-top:4px; color:#6d7c6c; font-size:12px; line-height:1.5; }
+        .calculator-dialog .controls-grid { display:grid; grid-template-columns:1fr; gap:16px; }
+        .calculator-dialog .control-group { display:flex; flex-direction:column; gap:8px; }
+        .calculator-dialog .control-group label { color:#294c30; font-size:14px; font-weight:850; }
+        .calculator-dialog .control-group select { width:100%; min-height:52px; padding:12px 14px; border:1.5px solid #d4e3ce; border-radius:11px; background:#fff; color:#263d2a; font:inherit; font-size:15px; }
+        .calculator-dialog .control-group select:focus { outline:3px solid rgba(54,128,64,.16); border-color:#4b8a4e; }
+        .weight-help { color:#718071; font-size:12px; line-height:1.5; }
+        .calculator-dialog .pool-toggle { margin-top:18px; padding:14px; border:1px solid #dce9d7; border-radius:13px; background:#f6faf3; }
+        .calculator-disclaimer { margin:16px 0 0; color:#7b8277; font-size:11px; line-height:1.6; }
+        .calculator-dialog .crop-dialog-footer .btn { min-height:52px; background:#236b39; font-weight:850; }
+        @media(max-width:520px) { #navCalculator { padding:8px 12px; } .calculator-dialog .pool-toggle { font-size:13px; } }
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -823,6 +845,7 @@
                 <div class="nav-tabs" aria-label="Main Navigation">
                     <button type="button" class="nav-tab active" data-target="topHero" id="navHome">Home</button>
                     <button type="button" class="nav-tab" data-target="simulator" id="navMandi">Mandi Prices</button>
+                    <button type="button" class="nav-tab" id="navCalculator" aria-haspopup="dialog">Calculator</button>
                     <button type="button" class="nav-tab" data-target="farmerChatSection" id="navChat">Farmer Chat</button>
                     <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout">About Us</button>
                     
@@ -918,7 +941,31 @@
                 <div class="crop-shelf" id="cropShelf" aria-label="Available crops"></div>
             </div>
 
-            <div class="controls-grid">
+            <div id="liveMarketPanel" style="margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--cream-card);">
+                <h3 style="margin:0 0 6px;color:var(--forest);">Official Mandi Prices · data.gov.in</h3>
+                <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Government-reported daily modal prices. These are shown separately from the demo profit simulator because the source does not provide transport distances.</p>
+                <p id="liveMarketStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:var(--muted);font-size:13px;">Checking official market data…</p>
+                <div id="liveMarketResults" style="display:grid;gap:8px;"></div>
+            </div>
+            <div class="sim-estimate-note"><strong>Demo comparison</strong><span>Illustrative rates for exploring the calculator — not live quotations. Check the official data panel above for government-reported prices when available.</span></div>
+            <div id="marketList" class="market-list"></div>
+
+            <div class="action-buttons">
+                <button type="button" class="btn btn-speak" id="speakBtn">🔊 Speak Best Price</button>
+                <button type="button" class="btn" id="joinGroupBtn">Join Collective Selling Group</button>
+            </div>
+            <div id="joinMessage" class="join-message"></div>
+        </section>
+
+
+        <dialog id="calculatorDialog" class="crop-details-dialog calculator-dialog" aria-labelledby="calculatorTitle">
+            <div class="crop-dialog-head">
+                <div><span class="crop-dialog-kicker">AGRIGROW FARM CALCULATOR</span><h2 id="calculatorTitle">Estimate your harvest income</h2><p>Choose your crop and harvest weight to compare nearby mandi options.</p></div>
+                <button type="button" class="crop-dialog-close" id="calculatorClose" aria-label="Close calculator">×</button>
+            </div>
+            <div class="crop-dialog-body calculator-dialog-body">
+                <div class="calculator-intro"><span aria-hidden="true">🌾</span><div><strong>Plan before you sell</strong><small>Compare estimated selling value after transport costs.</small></div></div>
+                            <div class="controls-grid">
                 <div class="control-group">
                     <label for="cropSelect" id="cropLabel">1. Choose Your Crop:</label>
                     <select id="cropSelect">
@@ -951,8 +998,20 @@
                 </div>
 
                 <div class="control-group">
-                    <label for="quantityInput" id="qtyLabel">2. Harvest Quantity (Quintals):</label>
-                    <input type="number" id="quantityInput" value="10" min="1" max="500" />
+                    <label for="quantityInput" id="qtyLabel">2. Select harvest weight:</label>
+                    <select id="quantityInput" aria-describedby="weightHelp">
+                        <option value="0.1">10 kg</option>
+                        <option value="0.25">25 kg</option>
+                        <option value="0.5">50 kg</option>
+                        <option value="1">1 quintal (100 kg)</option>
+                        <option value="2">2 quintals (200 kg)</option>
+                        <option value="5">5 quintals (500 kg)</option>
+                        <option value="10" selected>10 quintals (1 tonne)</option>
+                        <option value="20">20 quintals (2 tonnes)</option>
+                        <option value="50">50 quintals (5 tonnes)</option>
+                        <option value="100">100 quintals (10 tonnes)</option>
+                    </select>
+                    <small id="weightHelp" class="weight-help">1 quintal = 100 kg. Choose the total weight of your harvest.</small>
                 </div>
             </div>
 
@@ -964,22 +1023,11 @@
                 <span class="pool-info" id="poolInfoText">3 nearby farmers already pooling 25 quintals</span>
             </div>
 
-            <div id="liveMarketPanel" style="margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:16px;background:var(--cream-card);">
-                <h3 style="margin:0 0 6px;color:var(--forest);">Official Mandi Prices · data.gov.in</h3>
-                <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">Government-reported daily modal prices. These are shown separately from the demo profit simulator because the source does not provide transport distances.</p>
-                <p id="liveMarketStatus" role="status" aria-live="polite" style="margin:0 0 10px;color:var(--muted);font-size:13px;">Checking official market data…</p>
-                <div id="liveMarketResults" style="display:grid;gap:8px;"></div>
-            </div>
-            <div class="sim-estimate-note"><strong>Demo comparison</strong><span>Illustrative rates for exploring the calculator — not live quotations. Check the official data panel above for government-reported prices when available.</span></div>
-            <div id="marketList" class="market-list"></div>
 
-            <div class="action-buttons">
-                <button type="button" class="btn btn-speak" id="speakBtn">🔊 Speak Best Price</button>
-                <button type="button" class="btn" id="joinGroupBtn">Join Collective Selling Group</button>
+                <p class="calculator-disclaimer">Estimates use AGRIGROW demo prices and estimated transport costs. They are not guaranteed market quotations.</p>
             </div>
-            <div id="joinMessage" class="join-message"></div>
-        </section>
-
+            <div class="crop-dialog-footer"><button type="button" class="btn" id="calculatorRun">Compare nearby mandis</button></div>
+        </dialog>
 
         <dialog id="cropDetailsDialog" class="crop-details-dialog" aria-labelledby="cropDetailsTitle">
             <div class="crop-dialog-head">
@@ -1216,7 +1264,7 @@
                 simHeading: "Interactive Demo Simulator",
                 simSubheading: "Compare Mandi Prices & Net Profit",
                 cropLabel: "1. Choose Your Crop:",
-                qtyLabel: "2. Harvest Quantity (Quintals):",
+                qtyLabel: "2. Select harvest weight:",
                 poolToggleText: "🤝 Join Collective Truck Pool (Split transport 4 ways)",
                 poolInfoText: "3 nearby farmers already pooling 25 quintals",
                 speakBtn: "🔊 Speak Best Price",
@@ -1609,7 +1657,7 @@
 
         function getCalculations() {
             const crop = cropPrices[cropSelect.value];
-            const quantity = Math.min(500, Math.max(1, Math.floor(Number(quantityInput.value) || 1)));
+            const quantity = Math.min(500, Math.max(0.1, Number(quantityInput.value) || 1));
             quantityInput.value = String(quantity);
             const isCollective = collectiveToggle.checked;
 
@@ -1652,7 +1700,7 @@
                         <div class="market-distance">${market.distanceKm} ${t.kmAway}</div>
                         <div class="market-price">₹${market.price.toLocaleString("en-IN")} / ${t.perQuintal}</div>
                         <div class="market-breakdown">
-                            <div>${t.gross} (${quantity} ${t.qtlShort}): ₹${market.gross.toLocaleString("en-IN")}</div>
+                            <div>${t.gross} (${quantity.toLocaleString("en-IN", { maximumFractionDigits: 2 })} ${t.qtlShort}): ₹${market.gross.toLocaleString("en-IN")}</div>
                             <div>
                                 ${t.transport}: -₹${market.transportCost.toLocaleString("en-IN")}
                                 ${isCollective ? `<span class="savings-tag">${t.saved} ₹${market.savedTransport.toLocaleString("en-IN")}</span>` : ""}
@@ -1672,7 +1720,20 @@
             document.querySelectorAll(".page-view").forEach(view => {
                 view.classList.toggle("active", view.id === targetId);
             });
-            navTabs.forEach(tab => {
+            const calculatorDialog = document.getElementById("calculatorDialog");
+        document.getElementById("navCalculator").addEventListener("click", () => {
+            renderMarkets();
+            calculatorDialog.showModal();
+        });
+        document.getElementById("calculatorClose").addEventListener("click", () => calculatorDialog.close());
+        calculatorDialog.addEventListener("click", event => { if (event.target === calculatorDialog) calculatorDialog.close(); });
+        document.getElementById("calculatorRun").addEventListener("click", () => {
+            renderMarkets();
+            calculatorDialog.close();
+            document.getElementById("marketList").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        navTabs.forEach(tab => {
                 tab.classList.toggle("active", tab.dataset.target === targetId);
             });
             window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1900,7 +1961,7 @@
             renderInitialChat();
         });
         cropSelect.addEventListener("change", () => { renderMarkets(); renderCropShelf(); loadLiveMarketPrices(); });
-        quantityInput.addEventListener("input", renderMarkets);
+        quantityInput.addEventListener("change", renderMarkets);
         collectiveToggle.addEventListener("change", renderMarkets);
 
         async function loadLiveMarketPrices() {

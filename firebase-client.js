@@ -17,6 +17,11 @@ const poolList = document.getElementById("agrigrowPoolList");
 const messagePanel = document.getElementById("agrigrowMessagePanel");
 const messageList = document.getElementById("agrigrowMessages");
 const messageForm = document.getElementById("agrigrowMessageForm");
+const profileForm = document.getElementById("agrigrowProfileForm");
+const saleForm = document.getElementById("agrigrowSaleForm");
+const profileStatus = document.getElementById("agrigrowProfileStatus");
+const reportSummary = document.getElementById("agrigrowReportSummary");
+const salesList = document.getElementById("agrigrowSalesList");
 let auth = null;
 let activePoolId = null;
 let authMode = "signin";
@@ -46,17 +51,57 @@ async function api(path, options = {}) {
   if (!response.ok) throw new Error(data.error || "Request failed");
   return data;
 }
+async function loadProfile() {
+  const data = await api("/api/farmers/me");
+  const p = data.profile || {};
+  document.getElementById("agrigrowDisplayName").value = p.displayName || auth.currentUser.displayName || "";
+  document.getElementById("agrigrowDistrict").value = p.district || "";
+  document.getElementById("agrigrowVillage").value = p.village || "";
+  document.getElementById("agrigrowLanguage").value = p.preferredLanguage || "mr";
+}
+function renderReport(data) {
+  const summary = data.summary || {};
+  reportSummary.replaceChildren();
+  [
+    ["Sales recorded", summary.salesCount || 0],
+    ["Quantity sold", Number(summary.totalQuantityQtl || 0).toFixed(2) + " qtl"],
+    ["Gross sale value", "₹" + Number(summary.grossValue || 0).toLocaleString("en-IN")],
+    ["Transport cost", "₹" + Number(summary.transportCost || 0).toLocaleString("en-IN")],
+    ["Net after transport", "₹" + Number(summary.netValue || 0).toLocaleString("en-IN")]
+  ].forEach(([label, value]) => {
+    const card = make("div", "report-stat");
+    card.append(make("span", "", label), make("strong", "", String(value)));
+    reportSummary.append(card);
+  });
+  salesList.replaceChildren();
+  if (!data.sales || !data.sales.length) {
+    salesList.append(make("p", "", "No sales recorded yet. Add your first sale above to start tracking your progress."));
+    return;
+  }
+  data.sales.forEach(sale => {
+    const row = make("article", "sale-row");
+    row.append(
+      make("strong", "", sale.crop + " · " + sale.soldOn),
+      make("p", "", Number(sale.quantityQtl).toFixed(2) + " qtl × ₹" + Number(sale.pricePerQtl).toLocaleString("en-IN") + " = ₹" + Number(sale.grossValue).toLocaleString("en-IN")),
+      make("p", "", "Transport: ₹" + Number(sale.transportCost).toLocaleString("en-IN") + " · Net: ₹" + Number(sale.netValue).toLocaleString("en-IN"))
+    );
+    salesList.append(row);
+  });
+}
+async function loadReport() { renderReport(await api("/api/farmers/report")); }
 function showSignedIn(user) {
   authActions.hidden = Boolean(user);
   signOutButton.hidden = !user;
   collaboration.hidden = !user;
-  setStatus(user ? "Signed in as " + (user.email || "farmer") : "Sign in to create or join a shared farmer truck pool.");
-  if (user) loadPools().catch(err => setStatus(err.message));
-  else {
+  setStatus(user ? "Signed in as " + (user.email || "farmer") : "Sign in or create a farmer account to access your dashboard and truck pools.");
+  if (user) {
+    Promise.all([loadProfile(), loadReport(), loadPools()]).catch(err => setStatus(err.message));
+  } else {
     poolList.replaceChildren();
     messagePanel.hidden = true;
     activePoolId = null;
     if (messageTimer) clearInterval(messageTimer);
+    profileForm.reset(); saleForm.reset(); reportSummary.replaceChildren(); salesList.replaceChildren();
   }
 }
 async function loadPools() {
@@ -112,12 +157,38 @@ if (!configured()) {
     document.getElementById("agrigrowSignUp").addEventListener("click", () => { authMode = "signup"; });
     authForm.addEventListener("submit", async event => {
       event.preventDefault();
+      authMode = event.submitter?.dataset.authMode || authMode;
+      const buttons = authForm.querySelectorAll("button");
+      buttons.forEach(button => { button.disabled = true; });
       try {
         if (authMode === "signup") await createUserWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
         else await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+        authForm.reset();
       } catch (err) { setStatus(err.message); }
+      finally { buttons.forEach(button => { button.disabled = false; }); }
     });
     signOutButton.addEventListener("click", () => signOut(auth));
+    profileForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        await api("/api/farmers/me", { method: "PUT", body: JSON.stringify(Object.fromEntries(new FormData(profileForm).entries())) });
+        profileStatus.textContent = "Your farmer profile has been saved securely.";
+      } catch (err) { profileStatus.textContent = err.message; }
+    });
+    saleForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = new FormData(saleForm);
+      try {
+        await api("/api/farmers/report", { method: "POST", body: JSON.stringify({
+          crop: form.get("crop"), quantityQtl: Number(form.get("quantityQtl")),
+          pricePerQtl: Number(form.get("pricePerQtl")), transportCost: Number(form.get("transportCost") || 0),
+          soldOn: form.get("soldOn")
+        })});
+        saleForm.reset();
+        await loadReport();
+        setStatus("Sale added to your farmer report.");
+      } catch (err) { setStatus(err.message); }
+    });
     poolForm.addEventListener("submit", async event => {
       event.preventDefault();
       const form = new FormData(poolForm);

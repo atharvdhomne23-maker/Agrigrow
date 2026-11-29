@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGRIGROW — Transparent Markets & Fair Income for Farmers</title>
+    <meta name="theme-color" content="#164e34">
+    <meta name="description" content="AGRIGROW helps farmers compare mandi prices, estimate net returns and coordinate collective transport.">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+                    :root {
+                --cream: #ebe6dc;
+                --cream-card: #f7f4ed;
+                --surface: #ffffff;
+                --ink: #16181d;
+                --muted: #6b6860;
+                --cobalt: #1a3a8a;
+                --cobalt-soft: #e0eaff;
+                --forest: #164e34;
+                --forest-soft: #dcfce7;
+                --terracotta: #c2410c;
+                --amber-soft: #fef3c7;
+                --border: rgba(22, 24, 29, 0.11);
+                --nav-bg: transparent;
+                --nav-text: #ffffff;
+            }
+            --cream: #ebe6dc;
+            --cream-card: #f7f4ed;
+            --surface: #ffffff;
+            --ink: #16181d;
+            --muted: #6b6860;
+                            --cobalt-soft: #e0eaff;
+
+            --forest: #164e34;
+            --forest-soft: #dcfce7;
+            --terracotta: #c2410c;
+            --amber-soft: #fef3c7;
+            --border: rgba(22, 24, 29, 0.11);
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--cream);
+            color: var(--ink);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Minimal Editorial Top Navigation */
+                    .topbar {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: 20px 24px 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                background: transparent;
+                color: var(--nav-text);
+            }
+            .nav-tab {
+                background: none;
+                border: none;
+                padding: 4px 0;
+                font-family: inherit;
+                font-size: 0.76rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--nav-text);
+                cursor: pointer;
+                border-bottom: 2px solid transparent;
+                transition: color 0.15s ease, border-color 0.15s ease;
+            }
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 20px 24px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: var(--ink);
+            margin-right: 24px;
+        }
+        .nav-tabs {
+            display: flex;
+            align-items: center;
+            gap: 24px; /* space between each nav item */
+            flex-wrap: wrap;
+        }
+        .nav-tab {
+            background: none;
+            border: none;
+            padding: 4px 0;
+            font-family: inherit;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--muted);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s ease, border-color 0.15s ease;
+        }
+        .nav-tab:hover,
+        .nav-tab.active {
+            background: var(--cobalt-soft);
+            border-color: var(--cobalt);
+            color: var(--ink);
+        }
+        .lang-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .lang-bar label {
+            font-size: 0.95rem;
+        }
+        .lang-select {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--cream-card);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* Editorial Hero with Tactile Shelf */
+        .hero {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 24px 36px;
+        }
+        .shelf-stage {
+            position: relative;
+            padding-top: 12px;
+            margin-bottom: 34px;
+        }
+        .shelf-cards {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 18px;
+            padding: 0 24px;
+            position: relative;
+            z-index: 2;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .shelf-cards::-webkit-scrollbar {
+            display: none;
+        }
+        .crop-art-card {
+            width: 146px;
+            height: 205px;
+            flex-shrink: 0;
+            border-radius: 3px;
+            position: relative;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            box-shadow: -8px 10px 18px rgba(22, 24, 29, 0.18);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            overflow: hidden;
+            text-align: left;
+        }
+        .crop-art-card:hover {
+            transform: translateY(-10px);
+            box-shadow: -10px 18px 26px rgba(22, 24, 29, 0.24);
+        }
+        .crop-art-card.active {
+            transform: translateY(-12px);
+            outline: 3px solid var(--cobalt);
+            outline-offset: 2px;
+        }
+        .crop-art-card svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .crop-card-tag {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .shelf-ledge {
+            height: 26px;
+            background: linear-gradient(180deg, #1e429f 0%, #152e75 100%);
+            border-radius: 2px;
+            box-shadow:
+                0 18px 30px rgba(22, 24, 29, 0.22),
+                inset 0 2px 0 rgba(255, 255, 255, 0.22);
+            position: relative;
+            z-index: 1;
+            margin-top: -2px;
+        }
+        .hero-headline-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+        .hero-title {
+            margin: 0;
+            font-size: clamp(2.5rem, 6vw, 4.3rem);
+            font-weight: 800;
+            letter-spacing: -0.045em;
+            line-height: 0.95;
+            color: var(--ink);
+        }
+        .hero-subblock {
+            max-width: 340px;
+        }
+        .hero-kicker {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            color: var(--cobalt);
+            margin-bottom: 6px;
+        }
+        .hero-subtitle {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 1120px;
+            margin: 0 auto 48px;
+            padding: 0 24px;
+        }
+        .panel {
+            background: var(--cream-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+        .section-heading {
+            font-size: 1.45rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--ink);
+            margin: 0 0 6px;
+        }
+        .section-sub {
+            margin: 0 0 22px;
+            font-size: 0.96rem;
+            color: var(--muted);
+        }
+
+        /* Simulator Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .control-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 8px;
+            color: var(--muted);
+        }
+        .control-group select,
+        .control-group input {
+            width: 100%;
+            padding: 13px 14px;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background-color: var(--surface);
+            color: var(--ink);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .control-group select:focus,
+        .control-group input:focus {
+            outline: none;
+            border-color: var(--cobalt);
+            box-shadow: 0 0 0 3px rgba(26, 58, 138, 0.12);
+        }
+        .control-group select {
+            cursor: pointer;
+        }
+
+        .pool-toggle {
+            background: var(--amber-soft);
+            border: 1px solid #f59e0b;
+            border-radius: 12px;
+            padding: 14px 18px;
+            margin: 18px 0 22px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .pool-toggle label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #78350f;
+            cursor: pointer;
+            font-size: 0.96rem;
+        }
+        .pool-toggle input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--cobalt);
+            cursor: pointer;
+        }
+        .pool-info {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #92400e;
+            background: rgba(255, 255, 255, 0.72);
+            padding: 5px 11px;
+            border-radius: 999px;
+        }
+
+        /* Market Cards */
+        .market-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin: 20px 0 24px;
+        }
+        .market-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .market-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(22, 24, 29, 0.06);
+        }
+        .market-item.best {
+            border: 2px solid var(--forest);
+            background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+            box-shadow: 0 10px 24px rgba(22, 78, 52, 0.12);
+        }
+        .market-name {
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--ink);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .market-distance {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+        .market-price {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--cobalt);
+            margin-bottom: 10px;
+        }
+        .market-item.best .market-price {
+            color: var(--forest);
+        }
+        .market-breakdown {
+            font-size: 0.85rem;
+            color: #4b5563;
+            border-top: 1px solid #f0eee8;
+            padding-top: 10px;
+            line-height: 1.75;
+        }
+        .net-profit {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed #d1d5db;
+        }
+        .market-item.best .net-profit {
+            color: var(--forest);
+        }
+        .savings-tag {
+            display: inline-block;
+            background: var(--amber-soft);
+            color: #92400e;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            margin-left: 4px;
+        }
+        .best-badge {
+            display: inline-block;
+            background: var(--forest);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background-color: var(--cobalt);
+            color: white;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .btn:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+        .btn-speak {
+            background-color: var(--ink);
+        }
+        .join-message {
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: var(--forest-soft);
+            border: 1px solid #86efac;
+            border-radius: 10px;
+            color: var(--forest);
+            font-weight: 700;
+            font-size: 0.94rem;
+            display: none;
+        }
+
+        /* Editorial Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .info-box {
+            background: var(--cream-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+        }
+        .info-box h3 {
+            margin: 0 0 8px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .info-box p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        /* Farmer Chat */
+        .chat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .chat-msg {
+            max-width: 82%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            line-height: 1.45;
+        }
+        .chat-msg.bot {
+            align-self: flex-start;
+            background: var(--cream-card);
+            border: 1px solid var(--border);
+            color: var(--ink);
+        }
+        .chat-msg.user {
+            align-self: flex-end;
+            background: var(--cobalt);
+            color: white;
+        }
+        .chat-sender {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .chat-msg.user .chat-sender {
+            color: rgba(255, 255, 255, 0.78);
+        }
+        .chat-listen {
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--cobalt);
+            cursor: pointer;
+        }
+        .chat-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .chat-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--ink);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .chat-chip:hover {
+            border-color: var(--cobalt);
+            background: #eef2ff;
+        }
+        .chat-input-row {
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-row input {
+            flex: 1;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--ink);
+        }
+        .chat-input-row input:focus {
+            outline: none;
+            border-color: var(--cobalt);
+        }
+
+        .page-view {
+            display: none;
+        }
+        .page-view.active {
+            display: block;
+        }
+        .home-cta-row {
+            margin-top: 26px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        footer {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 12px 24px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 640px) {
+                        .topbar {
+                max-width: 1120px;
+                margin: 0 auto;
+                padding: 20px 24px 10px;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                flex-wrap: wrap;
+                background: transparent;
+                color: var(--nav-text);
+            }
+            .nav-tab {
+                background: none;
+                border: none;
+                padding: 4px 0;
+                font-family: inherit;
+                font-size: 0.76rem;
+                font-weight: 700;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: var(--nav-text);
+                cursor: pointer;
+                border-bottom: 2px solid transparent;
+                transition: color 0.15s ease, border-color 0.15s ease;
+            }
+                padding: 16px 16px 8px;
+            }
+            .hero {
+                padding: 18px 16px 28px;
+            }
+            .shelf-cards {
+                justify-content: flex-start;
+                padding: 0 8px;
+                gap: 12px;
+            }
+            .crop-art-card {
+                width: 116px;
+                height: 162px;
+            }
+            .container {
+                padding: 0 16px;
+            }
+            .panel {
+                padding: 18px 16px;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+<!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
+</head>
+<body>
+
+            <nav class="topbar">
+
+                <div class="logo">
+                    <h1 style="font-family: 'Montserrat', sans-serif; font-size: 2rem; margin: 0; font-weight: 800;
+                                background: linear-gradient(90deg, #065f46 0%, #d97706 100%);
+                                -webkit-background-clip: text;
+                                -webkit-text-fill-color: transparent;
+                                letter-spacing: -2px;">
+                        AGRIGROW
+                    </h1>
+                    <p style="font-family: 'Montserrat', sans-serif; color: var(--muted); letter-spacing: 4px; font-size: 0.8rem; margin-top: 5px;">
+                        FUTURE OF FARMING
+                    </p>
+                </div>
+                <div class="nav-tabs" aria-label="Main Navigation">
+                    <button type="button" class="nav-tab active" data-target="topHero" id="navHome">Home</button>
+                    <button type="button" class="nav-tab" data-target="simulator" id="navMandi">Mandi Prices</button>
+                    <button type="button" class="nav-tab" data-target="farmerChatSection" id="navChat">Farmer Chat</button>
+                    <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout">About Us</button>
+                    
+                </div>
+                                
+                    <label for="langSelect">🌐</label>
+                    <select id="langSelect" class="lang-select" aria-label="Select Language">
+                        <option value="en">English</option>
+                        <option value="mr">मराठी (Marathi)</option>
+                        <option value="hi">हिंदी (Hindi)</option>
+                    </select>
+                </div>
+            </nav>
+
+    <header class="hero page-view active" id="topHero">
+        <div class="shelf-stage">
+            <div class="shelf-cards" id="shelfCards">
+                <!-- Wheat Card -->
+                <button type="button" class="crop-art-card active" data-crop="wheat" aria-label="Select Wheat">
+                                        <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="150" height="210" fill="#1a3a8a"/>
+                        <ellipse cx="75" cy="100" rx="44" ry="62" fill="#f2eadc"/>
+                        <path d="M55 60 Q95 100 55 145" fill="none" stroke="#1a3a8a" stroke-width="10"/>
+                        <circle cx="88" cy="100" r="22" fill="#1a3a8a"/>
+                    </svg>
+                    <span class="crop-card-tag"><span>Wheat</span><span>🌾</span></span>
+                </button>
+
+                <!-- Onion Card -->
+                <button type="button" class="crop-art-card" data-crop="onion" aria-label="Select Onion">
+                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="150" height="210" fill="#f3ede2"/>
+                        <path d="M15 35 Q75 10 135 45 M10 65 Q75 35 140 75 M10 95 Q75 65 140 105 M10 125 Q75 95 140 135 M10 155 Q75 125 140 165" fill="none" stroke="#1a3a8a" stroke-width="2" opacity="0.7"/>
+                    </svg>
+                    <span class="crop-card-tag"><span>Onion</span><span>🧅</span></span>
+                </button>
+
+                <!-- Tomato Card -->
+                <button type="button" class="crop-art-card" data-crop="tomato" aria-label="Select Tomato">
+                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="150" height="210" fill="#1b1b1d"/>
+                        <circle cx="75" cy="68" r="30" fill="#c2410c"/>
+                        <path d="M0 140 Q40 110 75 135 T150 130 L150 210 L0 210 Z" fill="#d8cfc0"/>
+                        <path d="M0 165 Q50 140 100 160 T150 155 L150 210 L0 210 Z" fill="#9a9182"/>
+                    </svg>>
+                    <span class="crop-card-tag"><span>Tomato</span><span>🍅</span></span>
+                </button>
+
+                <!-- Soybean Card -->
+                <button type="button" class="crop-art-card" data-crop="soybean" aria-label="Select Soybean">
+                    <img class="crop-img" src="images/soybean.jpg" alt="Soybean" />
+                    <span class="crop-card-tag"><span>Soybean</span><span>🌱</span></span>
+                </button>
+
+                <!-- Rice Card -->
+                <button type="button" class="crop-art-card" data-crop="rice" aria-label="Select Rice">
+                    <svg viewBox="0 0 150 210" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="150" height="210" fill="#b44b23"/>
+                        <path d="M0 55 Q65 75 45 130 Q30 175 0 185 Z" fill="#f2eadc"/>
+                        <circle cx="105" cy="115" r="34" fill="#f2eadc" opacity="0.9"/>
+                    </svg>
+                    <span class="crop-card-tag"><span>Rice</span><span>🍚</span></span>
+                </button>
+            </div>
+            <div class="shelf-ledge"></div>
+        </div>
+
+        <div class="hero-headline-row">
+            <h1 class="hero-title">AGRIGROW<br>Market Crate</h1>
+            <div class="hero-subblock">
+                <span class="hero-kicker">PS 04 • Pune Hacks</span>
+                <p class="hero-subtitle" id="headerSubtitle">Transparent Markets & Fair Income for Farmers</p>
+                <div class="home-cta-row">
+                    <button type="button" class="btn" onclick="showPage('simulator')">Check Mandi Prices →</button>
+                    <button type="button" class="btn btn-speak" onclick="showPage('farmerChatSection')">💬 Farmer Chat</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="panel page-view" id="simulator">
+            <h2 class="section-heading" id="simHeading">Interactive Demo Simulator</h2>
+            <p class="section-sub" id="simSubheading">Compare Mandi Prices & Net Profit</p>
+
+            <div class="controls-grid">
+                <div class="control-group">
+                    <label for="cropSelect" id="cropLabel">1. Choose Your Crop:</label>
+                    <select id="cropSelect">
+                        <option value="wheat">🌾 Wheat (Gehu)</option>
+                        <option value="onion">🧅 Onion (Kanda)</option>
+                        <option value="tomato">🍅 Tomato (Tamatar)</option>
+                        <option value="soybean">🌱 Soybean</option>
+                        <option value="rice">🍚 Rice (Chawal)</option>
+                        <option value="potato">🥔 Potato (Batata)</option>
+                        <option value="jowar">🌾 Jowar (Sorghum)</option>
+                        <option value="cotton">☁️ Cotton (Kapus)</option>
+                        <option value="tur">🫘 Tur Dal (Pigeon Pea)</option>
+                        <option value="sugarcane">🎋 Sugarcane (Oos)</option>
+                        <option value="pomegranate">🍎 Pomegranate (Anar)</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="quantityInput" id="qtyLabel">2. Harvest Quantity (Quintals):</label>
+                    <input type="number" id="quantityInput" value="10" min="1" max="500" />
+                </div>
+            </div>
+
+            <div class="pool-toggle">
+                <label for="collectiveToggle">
+                    <input type="checkbox" id="collectiveToggle" />
+                    <span id="poolToggleText">🤝 Join Collective Truck Pool (Split transport 4 ways)</span>
+                </label>
+                <span class="pool-info" id="poolInfoText">3 nearby farmers already pooling 25 quintals</span>
+            </div>
+
+            <div id="marketList" class="market-list"></div>
+
+            <div class="action-buttons">
+                <button type="button" class="btn btn-speak" id="speakBtn">🔊 Speak Best Price</button>
+                <button type="button" class="btn" id="joinGroupBtn">Join Collective Selling Group</button>
+            </div>
+            <div id="joinMessage" class="join-message"></div>
+        </section>
+
+        <section class="panel page-view" id="farmerChatSection">
+            <h2 class="section-heading" id="chatHeading">💬 Farmer Chat & Truck Pool</h2>
+            <p class="section-sub" id="chatSubheading">Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)</p>
+
+            <div id="chatMessages" class="chat-box"></div>
+
+            <div class="chat-chips" id="chatChips">
+                <button type="button" class="chat-chip" data-intent="best">Best price today?</button>
+                <button type="button" class="chat-chip" data-intent="transport">Transport cost?</button>
+                <button type="button" class="chat-chip" data-intent="mandis">Nearby mandis?</button>
+                <button type="button" class="chat-chip" data-intent="join">Count me in! Join truck pool</button>
+            </div>
+
+            <form class="chat-input-row" id="chatForm">
+                <input type="text" id="chatInput" placeholder="Ask about a crop, mandi, or truck pool..." />
+                <button type="submit" class="btn" id="chatSendBtn">Send</button>
+            </form>
+        </section>
+
+        <div class="page-view" id="aboutSection">
+            <section class="info-grid">
+                <div class="info-box">
+                    <h3>The Problem</h3>
+                    <p>Small and marginal farmers often sell blindly to local middlemen without real-time price visibility across nearby mandis, leading to unfair pricing and low income.</p>
+                </div>
+                <div class="info-box">
+                    <h3>Our Solution</h3>
+                    <p>AGRIGROW compares live mandi prices, calculates transport costs to show true net profit, and lets nearby farmers pool trucks to sell collectively.</p>
+                </div>
+            </section>
+
+            <section class="info-grid">
+                <div class="info-box">
+                    <h3>📊 Live Mandi Tracker</h3>
+                    <p>Compares crop rates across nearby APMC yards and local mandis in seconds.</p>
+                </div>
+                <div class="info-box">
+                    <h3>🚚 Transport Calculator</h3>
+                    <p>Shows whether traveling further for a higher rate actually increases your net profit.</p>
+                </div>
+                <div class="info-box">
+                    <h3>🤝 Collective Selling Hub</h3>
+                    <p>Splits truck costs across nearby farmers so everyone keeps more of their harvest income.</p>
+                </div>
+            </section>
+        </div>
+
+        <section class="panel page-view" id="helpSection">
+            <h2 class="section-heading">❓ Help & How to Use AGRIGROW</h2>
+            <p class="section-sub">Three simple steps for any farmer to get the best mandi price</p>
+            <div class="info-grid" style="margin-bottom: 0;">
+                <div class="info-box" style="background: var(--surface);">
+                    <h3>1. Pick Crop & Quintals</h3>
+                    <p>Tap a crop card on the shelf or choose from the 10-crop list, then enter your harvest quantity.</p>
+                </div>
+                <div class="info-box" style="background: var(--surface);">
+                    <h3>2. Check Net Profit</h3>
+                    <p>Look for the green <strong>Best Profit!</strong> badge—it already subtracts travel cost from the mandi rate.</p>
+                </div>
+                <div class="info-box" style="background: var(--surface);">
+                    <h3>3. Share a Truck & Chat</h3>
+                    <p>Turn on <strong>Collective Truck Pool</strong> or use <strong>Farmer Chat</strong> to split transport costs 4 ways. Need voice help? Tap <strong>🔊 Speak Best Price</strong>.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Built with ❤️ for Pune Hacks • AGRIGROW (PS 04)</span>
+        <span>English • मराठी • हिंदी</span>
+    </footer>
+
+    <script>
+        // Translations for English (en), Marathi (mr), and Hindi (hi)
+        const translations = {
+            en: {
+                speechLang: "en-IN",
+                headerSubtitle: "Transparent Markets & Fair Income for Farmers",
+                simHeading: "Interactive Demo Simulator",
+                simSubheading: "Compare Mandi Prices & Net Profit",
+                cropLabel: "1. Choose Your Crop:",
+                qtyLabel: "2. Harvest Quantity (Quintals):",
+                poolToggleText: "🤝 Join Collective Truck Pool (Split transport 4 ways)",
+                poolInfoText: "3 nearby farmers already pooling 25 quintals",
+                speakBtn: "🔊 Speak Best Price",
+                joinGroupBtn: "Join Collective Selling Group",
+                bestBadge: "Best Profit!",
+                kmAway: "km away",
+                perQuintal: "quintal",
+                gross: "Gross",
+                qtlShort: "qtl",
+                transport: "Transport",
+                saved: "Saved",
+                netProfit: "Net Profit",
+                nav: {
+                    home: "Home",
+                    mandi: "Mandi Prices",
+                    chat: "Farmer Chat",
+                    about: "About Us",
+                    help: "Help"
+                },
+                crops: {
+                    wheat: "🌾 Wheat (Gehu)",
+                    onion: "🧅 Onion (Kanda)",
+                    tomato: "🍅 Tomato (Tamatar)",
+                    soybean: "🌱 Soybean",
+                    rice: "🍚 Rice (Chawal)",
+                    potato: "🥔 Potato (Batata)",
+                    jowar: "🌾 Jowar (Sorghum)",
+                    cotton: "☁️ Cotton (Kapus)",
+                    tur: "🫘 Tur Dal (Pigeon Pea)",
+                    sugarcane: "🎋 Sugarcane (Oos)",
+                    pomegranate: "🍎 Pomegranate (Anar)"
+                },
+                joinSuccess: (qty, crop, market, saved, net) =>
+                    `✅ Joined collective truck pool for ${qty} quintals of ${crop} to ${market}! You saved ₹${saved} on transport — Net Profit: ₹${net}.`,
+                speakText: (crop, market, rate, net) =>
+                    `For ${crop}, the best profit is at ${market}. Rate is ${rate} rupees per quintal, and your net profit is ${net} rupees.`
+            },
+            mr: {
+                speechLang: "mr-IN",
+                headerSubtitle: "शेतकऱ्यांसाठी पारदर्शक बाजार आणि योग्य उत्पन्न",
+                simHeading: "लाइव्ह बाजारभाव सिम्युलेटर",
+                simSubheading: "बाजारभाव आणि निव्वळ नफा तपासा",
+                cropLabel: "१. तुमचे पीक निवडा:",
+                qtyLabel: "२. एकूण माल (क्विंटल):",
+                poolToggleText: "🤝 सामूहिक ट्रक गटात सामील व्हा (वाहतूक खर्च ४ जणांत वाटा)",
+                poolInfoText: "जवळचे ३ शेतकरी आधीच २५ क्विंटल माल एकत्र पाठवत आहेत",
+                speakBtn: "🔊 सर्वोत्तम भाव ऐका",
+                joinGroupBtn: "सामूहिक विक्री गटात सामील व्हा",
+                bestBadge: "सर्वोत्तम नफा!",
+                kmAway: "किमी अंतरावर",
+                perQuintal: "क्विंटल",
+                gross: "एकूण रक्कम",
+                qtlShort: "क्विंटल",
+                transport: "वाहतूक खर्च",
+                saved: "बचत",
+                netProfit: "निव्वळ नफा",
+                crops: {
+                    wheat: "🌾 गहू (Wheat)",
+                    onion: "🧅 कांदा (Onion)",
+                    tomato: "🍅 टोमॅटो (Tomato)",
+                    soybean: "🌱 सोयाबीन (Soybean)",
+                    rice: "🍚 तांदूळ (Rice)",
+                    potato: "🥔 बटाटा (Potato)",
+                    jowar: "🌾 ज्वारी (Jowar)",
+                    cotton: "☁️ कापूस (Cotton)",
+                    tur: "🫘 तूर डाळ (Tur Dal)",
+                    sugarcane: "🎋 ऊस (Sugarcane)",
+                    pomegranate: "🍎 डाळिंब (Pomegranate)"
+                },
+                joinSuccess: (qty, crop, market, saved, net) =>
+                    `✅ ${crop} (${qty} क्विंटल) साठी ${market} येथे सामूहिक ट्रक गटात सामील झालात! वाहतुकीत ₹${saved} ची बचत — निव्वळ नफा: ₹${net}.`,
+                speakText: (crop, market, rate, net) =>
+                    `${crop} साठी सर्वात जास्त नफा ${market} येथे आहे. भाव ${rate} रुपये प्रति क्विंटल आहे आणि तुमचा निव्वळ नफा ${net} रुपये आहे.`
+            },
+            hi: {
+                speechLang: "hi-IN",
+                headerSubtitle: "किसानों के लिए पारदर्शी मंडी और सही आय",
+                simHeading: "लाइव मंडी भाव सिम्युलेटर",
+                simSubheading: "मंडी भाव और शुद्ध मुनाफा देखें",
+                cropLabel: "१. अपनी फसल चुनें:",
+                qtyLabel: "२. फसल की मात्रा (क्विंटल):",
+                poolToggleText: "🤝 सामूहिक ट्रक पूल से जुड़ें (किराया ४ किसानों में बांटें)",
+                poolInfoText: "पास के ३ किसान पहले से २५ क्विंटल फसल साथ भेज रहे हैं",
+                speakBtn: "🔊 सबसे अच्छा भाव सुनें",
+                joinGroupBtn: "सामूहिक बिक्री समूह से जुड़ें",
+                bestBadge: "सबसे ज्यादा मुनाफा!",
+                kmAway: "किमी दूर",
+                perQuintal: "क्विंटल",
+                gross: "कुल बिक्री",
+                qtlShort: "क्विंटल",
+                transport: "किराया",
+                saved: "बचत",
+                netProfit: "शुद्ध मुनाफा",
+                crops: {
+                    wheat: "🌾 गेहूँ (Wheat)",
+                    onion: "🧅 प्याज (Onion)",
+                    tomato: "🍅 टमाटर (Tomato)",
+                    soybean: "🌱 सोयाबीन (Soybean)",
+                    rice: "🍚 चावल (Rice)",
+                    potato: "🥔 आलू (Potato)",
+                    jowar: "🌾 ज्वार (Jowar)",
+                    cotton: "☁️ कपास (Cotton)",
+                    tur: "🫘 अरहर दाल (Tur Dal)",
+                    sugarcane: "🎋 गन्ना (Sugarcane)",
+                    pomegranate: "🍎 अनार (Pomegranate)"
+                },
+                joinSuccess: (qty, crop, market, saved, net) =>
+                    `✅ ${crop} (${qty} क्विंटल) के लिए ${market} के सामूहिक ट्रक पूल से जुड़ गए! किराए में ₹${saved} की बचत — शुद्ध मुनाफा: ₹${net}.`,
+                speakText: (crop, market, rate, net) =>
+                    `${crop} के लिए सबसे ज्यादा मुनाफा ${market} में है। भाव ${rate} रुपये प्रति क्विंटल है और आपका शुद्ध मुनाफा ${net} रुपये है।`
+            }
+        };
+
+        // Sample mandi prices (in ₹ per quintal) by crop and market location
+        const cropPrices = {
+            wheat: {
+                name: { en: "Wheat", mr: "गहू", hi: "गेहूँ" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 2550 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 2420 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 2240 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 2480 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 2350 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 2780 }
+                ]
+            },
+            onion: {
+                name: { en: "Onion", mr: "कांदा", hi: "प्याज" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 2180 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 2050 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 1850 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 2120 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 1960 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 2390 }
+                ]
+            },
+            tomato: {
+                name: { en: "Tomato", mr: "टोमॅटो", hi: "टमाटर" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 3450 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 3820 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 2650 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 3580 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 3200 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 3980 }
+                ]
+            },
+            soybean: {
+                name: { en: "Soybean", mr: "सोयाबीन", hi: "सोयाबीन" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 4620 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 4510 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 4410 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 4550 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 4480 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 4790 }
+                ]
+            },
+            rice: {
+                name: { en: "Rice", mr: "तांदूळ", hi: "चावल" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 3240 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 3150 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 3090 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 3210 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 3120 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 3360 }
+                ]
+            },
+            potato: {
+                name: { en: "Potato", mr: "बटाटा", hi: "आलू" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 1650 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 1720 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 1580 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 1690 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 1620 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 1810 }
+                ]
+            },
+            jowar: {
+                name: { en: "Jowar", mr: "ज्वारी", hi: "ज्वार" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 3120 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 3040 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 2980 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 3090 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 3010 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 3290 }
+                ]
+            },
+            cotton: {
+                name: { en: "Cotton", mr: "कापूस", hi: "कपास" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 7050 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 6920 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 6850 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 6980 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 6890 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 7240 }
+                ]
+            },
+            tur: {
+                name: { en: "Tur Dal", mr: "तूर डाळ", hi: "अरहर दाल" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 9850 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 9680 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 9540 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 9760 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 9620 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 10120 }
+                ]
+            },
+            sugarcane: {
+                name: { en: "Sugarcane", mr: "ऊस", hi: "गन्ना" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 325 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 315 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 310 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 320 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 318 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 350 }
+                ]
+            },
+            pomegranate: {
+                name: { en: "Pomegranate", mr: "डाळिंब", hi: "अनार" },
+                markets: [
+                    { location: "Krushi Utpanna Bazar Samiti (Gultekdi)", distanceKm: 4.6, price: 10800 },
+                    { location: "APMC Vegetable Market", distanceKm: 5.8, price: 9600 },
+                    { location: "Sabji Mandi", distanceKm: 3.5, price: 8200 },
+                    { location: "Mahatma Phule Mandai Market", distanceKm: 5.5, price: 10200 },
+                    { location: "Pimpri Mandi", distanceKm: 12, price: 9100 },
+                    { location: "Baramati APMC", distanceKm: 45, price: 11900 }
+                ]
+            }
+        };
+
+        const TRANSPORT_RATE_PER_KM = 30; // ₹30 per km for solo transport
+        const POOL_FARMERS = 4;           // Split truck cost among 4 farmers
+        let currentLang = "en";
+
+        const cropSelect = document.getElementById("cropSelect");
+        const quantityInput = document.getElementById("quantityInput");
+        const collectiveToggle = document.getElementById("collectiveToggle");
+        const marketList = document.getElementById("marketList");
+        const joinGroupBtn = document.getElementById("joinGroupBtn");
+        const speakBtn = document.getElementById("speakBtn");
+        const joinMessage = document.getElementById("joinMessage");
+        const langSelect = document.getElementById("langSelect");
+        const shelfCards = document.querySelectorAll(".crop-art-card");
+        const navTabs = document.querySelectorAll(".nav-tab");
+
+        function syncCropHighlight() {
+            const selected = cropSelect.value;
+            shelfCards.forEach(card => {
+                card.classList.toggle("active", card.dataset.crop === selected);
+            });
+        }
+
+        function applyLanguage(lang) {
+            currentLang = lang;
+            const t = translations[lang];
+
+                // Update navigation button labels
+                document.getElementById("navHome").textContent = t.nav.home;
+                document.getElementById("navMandi").textContent = t.nav.mandi;
+                document.getElementById("navChat").textContent = t.nav.chat;
+                document.getElementById("navAbout").textContent = t.nav.about;
+                document.getElementById("navHelp").textContent = t.nav.help;
+
+            document.getElementById("simHeading").textContent = t.simHeading;
+            document.getElementById("simSubheading").textContent = t.simSubheading;
+            document.getElementById("cropLabel").textContent = t.cropLabel;
+            document.getElementById("qtyLabel").textContent = t.qtyLabel;
+            document.getElementById("poolToggleText").textContent = t.poolToggleText;
+            document.getElementById("poolInfoText").textContent = t.poolInfoText;
+            speakBtn.textContent = t.speakBtn;
+            joinGroupBtn.textContent = t.joinGroupBtn;
+
+            Array.from(cropSelect.options).forEach(option => {
+                option.textContent = t.crops[option.value];
+            });
+
+            renderMarkets();
+        }
+
+        function getCalculations() {
+            const crop = cropPrices[cropSelect.value];
+            const quantity = Math.max(1, Number(quantityInput.value) || 1);
+            const isCollective = collectiveToggle.checked;
+
+            const results = crop.markets.map(market => {
+                const gross = market.price * quantity;
+                const soloTransport = market.distanceKm * TRANSPORT_RATE_PER_KM;
+                const transportCost = isCollective
+                    ? Math.round(soloTransport / POOL_FARMERS)
+                    : soloTransport;
+                const savedTransport = soloTransport - transportCost;
+                const netProfit = gross - transportCost;
+
+                return {
+                    ...market,
+                    gross,
+                    transportCost,
+                    savedTransport,
+                    netProfit
+                };
+            });
+
+            return { crop, quantity, isCollective, results };
+        }
+
+        function renderMarkets() {
+            const t = translations[currentLang];
+            const { quantity, isCollective, results } = getCalculations();
+
+            // Highlight the market with the highest Net Profit
+            const bestNetProfit = Math.max(...results.map(m => m.netProfit));
+
+            marketList.innerHTML = results.map(market => {
+                const isBest = market.netProfit === bestNetProfit;
+                return `
+                    <div class="market-item ${isBest ? "best" : ""}">
+                        <div class="market-name">
+                            <span>📍 ${market.location}</span>
+                            ${isBest ? `<span class="best-badge">${t.bestBadge}</span>` : ""}
+                        </div>
+                        <div class="market-distance">${market.distanceKm} ${t.kmAway}</div>
+                        <div class="market-price">₹${market.price.toLocaleString("en-IN")} / ${t.perQuintal}</div>
+                        <div class="market-breakdown">
+                            <div>${t.gross} (${quantity} ${t.qtlShort}): ₹${market.gross.toLocaleString("en-IN")}</div>
+                            <div>
+                                ${t.transport}: -₹${market.transportCost.toLocaleString("en-IN")}
+                                ${isCollective ? `<span class="savings-tag">${t.saved} ₹${market.savedTransport.toLocaleString("en-IN")}</span>` : ""}
+                            </div>
+                            <div class="net-profit">${t.netProfit}: ₹${market.netProfit.toLocaleString("en-IN")}</div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            syncCropHighlight();
+            joinMessage.style.display = "none";
+        }
+
+        function showPage(targetId) {
+            document.querySelectorAll(".page-view").forEach(view => {
+                view.classList.toggle("active", view.id === targetId);
+            });
+            navTabs.forEach(tab => {
+                tab.classList.toggle("active", tab.dataset.target === targetId);
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        shelfCards.forEach(card => {
+            card.addEventListener("click", () => {
+                cropSelect.value = card.dataset.crop;
+                renderMarkets();
+                showPage("simulator");
+            });
+        });
+
+        navTabs.forEach(tab => {
+            tab.addEventListener("click", () => {
+                showPage(tab.dataset.target);
+            });
+        });
+
+        speakBtn.addEventListener("click", function () {
+            if (!("speechSynthesis" in window)) {
+                alert("Voice readout is not supported on this browser.");
+                return;
+            }
+
+            const t = translations[currentLang];
+            const { crop, results } = getCalculations();
+            const bestMarket = results.reduce((best, current) =>
+                current.netProfit > best.netProfit ? current : best
+            );
+
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(
+                t.speakText(
+                    crop.name[currentLang],
+                    bestMarket.location,
+                    bestMarket.price,
+                    bestMarket.netProfit
+                )
+            );
+            utterance.lang = t.speechLang;
+            window.speechSynthesis.speak(utterance);
+        });
+
+        const chatMessages = document.getElementById("chatMessages");
+        const chatForm = document.getElementById("chatForm");
+        const chatInput = document.getElementById("chatInput");
+        const chatChips = document.querySelectorAll(".chat-chip");
+
+        const chatText = {
+            en: {
+                heading: "💬 Farmer Chat & Truck Pool",
+                sub: "Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)",
+                placeholder: "Ask about a crop, mandi, or truck pool...",
+                send: "Send",
+                listen: "🔊 Listen",
+                you: "You",
+                chips: {
+                    best: "Best price today?",
+                    transport: "Transport cost?",
+                    mandis: "Nearby mandis?",
+                    join: "Count me in! Join truck pool"
+                },
+                initial: [
+                    { sender: "Ramesh • 2.1 km away", text: "Going to Baramati APMC tomorrow 6 AM. 12 quintal space left in our tempo." },
+                    { sender: "Suresh • Saswad", text: "I am adding 8 quintals of Onion. Anyone else joining to split the truck cost?" },
+                    { sender: "AGRIGROW Assistant", text: "Namaste! Tap any button below or ask me about today's best mandi price or truck pool." }
+                ]
+            },
+            mr: {
+                heading: "💬 शेतकरी गट चॅट आणि ट्रक पूल",
+                sub: "जवळच्या शेतकऱ्यांशी बोला किंवा एका टॅपवर भाव विचारा",
+                placeholder: "पीक, बाजार किंवा ट्रक पूल बद्दल विचारा...",
+                send: "पाठवा",
+                listen: "🔊 ऐका",
+                you: "तुम्ही",
+                chips: {
+                    best: "आजचा सर्वोत्तम भाव?",
+                    transport: "वाहतूक खर्च किती?",
+                    mandis: "जवळच्या मंड्या?",
+                    join: "मी पण येतो! ट्रक गटात घ्या"
+                },
+                initial: [
+                    { sender: "रमेश • २.१ किमी", text: "उद्या सकाळी ६ वाजता बारामती APMC ला टेम्पो जाणार आहे. १२ क्विंटल जागा शिल्लक आहे." },
+                    { sender: "सुरेश • सासवड", text: "मी ८ क्विंटल कांदा टाकत आहे. वाहतूक खर्च वाटण्यासाठी अजून कोणी येणार का?" },
+                    { sender: "AGRIGROW मदतनीस", text: "नमस्कार! खालील बटणावर टॅप करा किंवा आजचा सर्वोत्तम बाजारभाव विचारा." }
+                ]
+            },
+            hi: {
+                heading: "💬 किसान चैट और ट्रक पूल",
+                sub: "पास के किसानों से बात करें या एक टैप में मंडी भाव पूछें",
+                placeholder: "फसल, मंडी या ट्रक पूल के बारे में पूछें...",
+                send: "भेजें",
+                listen: "🔊 सुनें",
+                you: "आप",
+                chips: {
+                    best: "आज का सबसे अच्छा भाव?",
+                    transport: "किराया कितना लगेगा?",
+                    mandis: "पास की मंडियां?",
+                    join: "मैं भी जुड़ूंगा! ट्रक पूल में लें"
+                },
+                initial: [
+                    { sender: "रमेश • २.१ किमी", text: "कल सुबह ६ बजे बारामती APMC के लिए टेम्पो जा रहा है। १२ क्विंटल की जगह खाली है।" },
+                    { sender: "सुरेश • सासवड", text: "मैं ८ क्विंटल प्याज डाल रहा हूं। किराया बांटने के लिए कोई और जुड़ेगा?" },
+                    { sender: "AGRIGROW सहायक", text: "नमस्ते! नीचे दिए बटन दबाएं या आज का सबसे अच्छा मंडी भाव पूछें।" }
+                ]
+            }
+        };
+
+        function speakMessage(text) {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = translations[currentLang].speechLang;
+            window.speechSynthesis.speak(u);
+        }
+
+        function appendChatMessage(sender, text, isUser = false) {
+            const msg = document.createElement("div");
+            msg.className = `chat-msg ${isUser ? "user" : "bot"}`;
+
+            const header = document.createElement("div");
+            header.className = "chat-sender";
+            header.textContent = sender;
+
+            if (!isUser) {
+                const listenBtn = document.createElement("button");
+                listenBtn.type = "button";
+                listenBtn.className = "chat-listen";
+                listenBtn.textContent = chatText[currentLang].listen;
+                listenBtn.addEventListener("click", () => speakMessage(text));
+                header.appendChild(listenBtn);
+            }
+
+            const body = document.createElement("div");
+            body.textContent = text;
+
+            msg.appendChild(header);
+            msg.appendChild(body);
+            chatMessages.appendChild(msg);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function renderInitialChat() {
+            const ct = chatText[currentLang];
+            document.getElementById("chatHeading").textContent = ct.heading;
+            document.getElementById("chatSubheading").textContent = ct.sub;
+            chatInput.placeholder = ct.placeholder;
+            document.getElementById("chatSendBtn").textContent = ct.send;
+
+            chatChips.forEach(chip => {
+                chip.textContent = ct.chips[chip.dataset.intent];
+            });
+
+            chatMessages.innerHTML = "";
+            ct.initial.forEach(item => appendChatMessage(item.sender, item.text, false));
+        }
+
+        function handleChatIntent(intentOrText) {
+            const ct = chatText[currentLang];
+            const { crop, quantity, isCollective, results } = getCalculations();
+            const bestMarket = results.reduce((best, cur) => cur.netProfit > best.netProfit ? cur : best);
+            const cropName = crop.name[currentLang];
+            const q = intentOrText.toLowerCase();
+
+            if (intentOrText === "join" || q.includes("pool") || q.includes("join") || q.includes("गट") || q.includes("पूल")) {
+                collectiveToggle.checked = true;
+                renderMarkets();
+                const updated = getCalculations();
+                const bestAfter = updated.results.reduce((b, c) => c.netProfit > b.netProfit ? c : b);
+                appendChatMessage(
+                    "AGRIGROW",
+                    translations[currentLang].joinSuccess(
+                        updated.quantity,
+                        updated.crop.name[currentLang],
+                        bestAfter.location,
+                        bestAfter.savedTransport.toLocaleString("en-IN"),
+                        bestAfter.netProfit.toLocaleString("en-IN")
+                    ),
+                    false
+                );
+                return;
+            }
+
+            if (intentOrText === "transport" || q.includes("transport") || q.includes("cost") || q.includes("वाहतूक") || q.includes("किराया")) {
+                const solo = bestMarket.distanceKm * TRANSPORT_RATE_PER_KM;
+                const shared = Math.round(solo / POOL_FARMERS);
+                const reply = currentLang === "mr"
+                    ? `${bestMarket.location} (${bestMarket.distanceKm} किमी) साठी एकट्याचा वाहतूक खर्च ₹${solo} आहे. ४ शेतकऱ्यांच्या गटात फक्त ₹${shared} लागतील!`
+                    : currentLang === "hi"
+                        ? `${bestMarket.location} (${bestMarket.distanceKm} किमी) के लिए अकेले का किराया ₹${solo} है। ४ किसानों के पूल में सिर्फ ₹${shared} लगेंगे!`
+                        : `Solo transport to ${bestMarket.location} (${bestMarket.distanceKm} km) is ₹${solo}. With the 4-farmer truck pool, you pay only ₹${shared}!`;
+                appendChatMessage("AGRIGROW", reply, false);
+                return;
+            }
+
+            if (intentOrText === "mandis" || q.includes("mandi") || q.includes("near") || q.includes("मंड")) {
+                const list = results.map(m => `${m.location} (${m.distanceKm} km): ₹${m.price}/qtl`).join(" • ");
+                appendChatMessage("AGRIGROW", list, false);
+                return;
+            }
+
+            // Default: best price answer
+            const modeNote = isCollective ? " (Pool)" : "";
+            const reply = translations[currentLang].speakText(
+                cropName,
+                bestMarket.location + modeNote,
+                bestMarket.price.toLocaleString("en-IN"),
+                bestMarket.netProfit.toLocaleString("en-IN")
+            );
+            appendChatMessage("AGRIGROW", reply, false);
+        }
+
+        chatChips.forEach(chip => {
+            chip.addEventListener("click", () => {
+                appendChatMessage(chatText[currentLang].you, chip.textContent, true);
+                handleChatIntent(chip.dataset.intent);
+            });
+        });
+
+        chatForm.addEventListener("submit", e => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+            appendChatMessage(chatText[currentLang].you, text, true);
+            chatInput.value = "";
+            handleChatIntent(text);
+        });
+
+        joinGroupBtn.addEventListener("click", function () {
+            collectiveToggle.checked = true;
+            renderMarkets();
+
+            const t = translations[currentLang];
+            const { crop, quantity, results } = getCalculations();
+            const bestMarket = results.reduce((best, current) =>
+                current.netProfit > best.netProfit ? current : best
+            );
+
+            const msgText = t.joinSuccess(
+                quantity,
+                crop.name[currentLang],
+                bestMarket.location,
+                bestMarket.savedTransport.toLocaleString("en-IN"),
+                bestMarket.netProfit.toLocaleString("en-IN")
+            );
+            joinMessage.textContent = msgText;
+            joinMessage.style.display = "block";
+            appendChatMessage("AGRIGROW", msgText, false);
+        });
+
+        langSelect.addEventListener("change", () => {
+            applyLanguage(langSelect.value);
+            renderInitialChat();
+        });
+        cropSelect.addEventListener("change", renderMarkets);
+        quantityInput.addEventListener("input", renderMarkets);
+        collectiveToggle.addEventListener("change", renderMarkets);
+
+        // Show initial prices and chat when the page loads
+        renderMarkets();
+        renderInitialChat();
+    </script>
+</body>
+</html>

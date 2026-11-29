@@ -683,6 +683,15 @@
         #accountSection .report-stat { min-width:0; }
         #accountSection [hidden], #agrigrowAccountDashboard[hidden] { display:none !important; }
         #navAccount { border-bottom-color:transparent; }
+        .login-icon-button { width:48px; height:48px; min-width:48px; padding:10px; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--border); border-radius:50%; background:#fff; color:var(--forest); cursor:pointer; transition:background .15s ease,transform .15s ease; }
+        .login-icon-button:hover { background:var(--forest-soft); transform:translateY(-1px); }
+        .login-icon-button svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .login-icon-button:focus-visible { outline:3px solid #f4b400; outline-offset:3px; }
+        #loginSection .info-box { max-width:760px; }
+        #loginSection #agrigrowAuthForm { display:grid !important; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); align-items:end !important; gap:12px !important; }
+        #loginSection #agrigrowAuthForm input { width:100%; min-width:0 !important; min-height:50px; padding:12px; border:1px solid var(--border); border-radius:10px; font:inherit; }
+        #accountSection #agrigrowLoginPrompt[hidden] { display:none !important; }
+        @media(max-width:640px) { .login-icon-button { width:44px; height:44px; min-width:44px; } }
 
     </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
@@ -718,6 +727,9 @@
                         <option value="mr">मराठी (Marathi)</option>
                         <option value="hi">हिंदी (Hindi)</option>
                     </select>
+                    <button type="button" class="login-icon-button" id="navLogin" aria-label="Login" title="Login" data-target="loginSection">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
+                    </button>
             </nav>
 
     <header class="hero page-view active" id="topHero">
@@ -838,9 +850,9 @@
             <div id="joinMessage" class="join-message"></div>
         </section>
 
-        <section class="panel page-view" id="accountSection">
-            <h2 class="section-heading">👨‍🌾 Farmer Account</h2>
-            <p class="section-sub">Sign in or create your account to manage your farm details and track your selling progress.</p>
+        <section class="panel page-view" id="loginSection">
+            <h2 class="section-heading">🔐 Farmer Login</h2>
+            <p class="section-sub">Sign in securely to open your personal farmer account and selling reports.</p>
             <section class="info-box" style="margin:16px 0;">
                 <h3>🔐 Farmer Login / Create Account</h3>
                 <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
@@ -855,6 +867,17 @@
                 <button class="btn" id="agrigrowResetPassword" type="button">Forgot password?</button>
                 <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
             </section>
+        </section>
+
+        <section class="panel page-view" id="accountSection">
+            <h2 class="section-heading">👨‍🌾 Farmer Account</h2>
+            <p class="section-sub">Your personal farm details, sales history and progress report.</p>
+            <section class="info-box" id="agrigrowLoginPrompt">
+                <h3>🔒 Your farmer account is private</h3>
+                <p>Please sign in to view or update your farm details and selling reports.</p>
+                <button type="button" class="btn" id="openLoginFromAccount">👤 Go to Login</button>
+            </section>
+
 
 
             <section id="agrigrowAccountDashboard" hidden>
@@ -1247,6 +1270,8 @@
         const langSelect = document.getElementById("langSelect");
         const shelfCards = document.querySelectorAll(".crop-art-card");
         const navTabs = document.querySelectorAll(".nav-tab");
+        document.getElementById("navLogin").addEventListener("click", () => showPage("loginSection"));
+        document.getElementById("openLoginFromAccount").addEventListener("click", () => showPage("loginSection"));
 
         function syncCropHighlight() {
             const selected = cropSelect.value;

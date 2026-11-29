@@ -651,6 +651,28 @@
                 flex-wrap: wrap;
             }
         }
+    
+        :root { --forest:#176b3a; --cobalt:#174ea6; --terracotta:#c45b16; }
+        body { font-size:16px; line-height:1.55; }
+        button,input,select { min-height:44px; }
+        button:focus-visible,input:focus-visible,select:focus-visible { outline:3px solid #f4b400; outline-offset:3px; }
+        .farmer-dashboard { margin:16px 0; background:#f0f8ed; border:2px solid #b7d9b4; }
+        .farmer-form { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:14px 0; }
+        .farmer-form label { display:grid; gap:6px; font-weight:700; color:#234b31; }
+        .farmer-form input,.farmer-form select { width:100%; padding:12px; border:1px solid #9bbda0; border-radius:10px; background:#fff; color:#17251a; font:inherit; }
+        .farmer-form button { align-self:end; }
+        .form-status { min-height:24px; font-weight:700; color:#176b3a; }
+        .report-heading { border-top:1px solid #c8dec5; padding-top:12px; margin-top:16px; }
+        .report-heading h3 { margin-bottom:4px; }
+        .report-summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0; }
+        .report-stat { background:#fff; border:1px solid #c8dec5; border-radius:12px; padding:14px; }
+        .report-stat strong { display:block; font-size:1.25rem; color:#176b3a; }
+        .sales-list { display:grid; gap:8px; }
+        .sale-row { background:#fff; border:1px solid #d6e5d3; border-radius:10px; padding:12px; }
+        .btn { background:var(--forest); }
+        .nav-tab.active,.nav-tab:hover { background:#e5f4df; border-color:var(--forest); color:#17452b; }
+        @media(max-width:640px) { .farmer-form { grid-template-columns:1fr; } .farmer-form .btn { width:100%; } }
+
     </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -809,20 +831,43 @@
             <p class="section-sub" id="chatSubheading">Coordinate with nearby farmers or ask quick price questions (1-tap, no typing needed)</p>
 
             <section class="info-box" style="margin:16px 0;">
-                <h3>Farmer account</h3>
+                <h3>🔐 Farmer Login / Create Account</h3>
                 <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
                 <div id="agrigrowAuthActions">
                     <form id="agrigrowAuthForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                         <input id="agrigrowEmail" type="email" placeholder="Email address" autocomplete="email" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
                         <input id="agrigrowPassword" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" minlength="6" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
-                        <button class="btn" id="agrigrowSignIn" type="submit">Sign in</button>
-                        <button class="btn" id="agrigrowSignUp" type="submit">Create account</button>
+                        <button class="btn" id="agrigrowSignIn" type="submit" data-auth-mode="signin">🔑 Login</button>
+                        <button class="btn" id="agrigrowSignUp" type="submit" data-auth-mode="signup">🌾 Create farmer account</button>
                     </form>
                 </div>
                 <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
             </section>
 
             <section id="agrigrowCollaboration" hidden>
+                <section class="info-box farmer-dashboard" aria-labelledby="farmerDashboardTitle">
+                    <h3 id="farmerDashboardTitle">🌱 My Farmer Dashboard</h3>
+                    <p class="section-sub">Your farm details and selling progress, saved to your private account.</p>
+                    <form id="agrigrowProfileForm" class="farmer-form">
+                        <label>Full name<input name="displayName" id="agrigrowDisplayName" maxlength="80" required autocomplete="name" placeholder="Your name"></label>
+                        <label>District<input name="district" id="agrigrowDistrict" maxlength="80" placeholder="e.g. Pune"></label>
+                        <label>Village<input name="village" id="agrigrowVillage" maxlength="80" placeholder="Your village"></label>
+                        <label>Preferred language<select name="preferredLanguage" id="agrigrowLanguage"><option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option></select></label>
+                        <button class="btn" type="submit">Save my profile</button>
+                    </form>
+                    <p id="agrigrowProfileStatus" class="form-status" role="status" aria-live="polite"></p>
+                    <div class="report-heading"><h3>📒 My Selling Report</h3><p>Record a sale to build your personal progress report.</p></div>
+                    <form id="agrigrowSaleForm" class="farmer-form">
+                        <label>Crop<input name="crop" required maxlength="50" placeholder="e.g. Onion"></label>
+                        <label>Quantity sold (quintals)<input name="quantityQtl" type="number" min="0.01" max="100000" step="0.01" required></label>
+                        <label>Price per quintal (₹)<input name="pricePerQtl" type="number" min="0.01" max="10000000" step="0.01" required></label>
+                        <label>Transport cost (₹)<input name="transportCost" type="number" min="0" max="10000000" step="0.01" value="0"></label>
+                        <label>Date sold<input name="soldOn" type="date" required></label>
+                        <button class="btn" type="submit">Add sale to my report</button>
+                    </form>
+                    <div id="agrigrowReportSummary" class="report-summary" aria-live="polite"></div>
+                    <div id="agrigrowSalesList" class="sales-list"></div>
+                </section>
                 <section class="info-box" style="margin:16px 0;">
                     <h3>Create a shared truck pool</h3>
                     <form id="agrigrowPoolForm" style="display:grid;gap:10px;">

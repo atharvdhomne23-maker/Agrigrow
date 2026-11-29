@@ -991,6 +991,26 @@
         .weight-error{display:block;color:#b42318;font-weight:600;margin-top:6px}
         @media(max-width:520px){.weight-entry-row{grid-template-columns:1fr}.weight-entry-row input,.weight-entry-row select{min-height:52px}}
 
+
+        /* Keep the main navigation on one horizontal line on desktop. */
+        .topbar{flex-wrap:nowrap;align-items:center;gap:clamp(10px,1.5vw,22px)}
+        .topbar .logo{flex:0 0 auto;margin-right:0}
+        .topbar .nav-tabs{flex:1 1 auto;min-width:0;justify-content:center;gap:clamp(10px,1.35vw,22px);flex-wrap:nowrap}
+        .topbar .nav-tab{white-space:nowrap;font-size:clamp(.62rem,.75vw,.76rem);letter-spacing:.055em}
+        .nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:0 0 auto}
+        .nav-actions>label{font-size:1rem}
+        .nav-actions .lang-select{max-width:124px}
+        .topbar .login-icon-button{flex:0 0 48px;margin-left:4px}
+        .home-role-switch{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);align-items:center;gap:12px 24px;margin:26px 0 8px;padding:18px 22px;border:1px solid #cfe2c8;border-radius:18px;background:linear-gradient(110deg,#f4faef,#e8f4e3);box-shadow:0 8px 22px rgba(31,90,43,.06)}
+        .home-role-copy{display:flex;align-items:center;gap:14px}
+        .home-role-icon{display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;border-radius:15px;background:#dcefd4;font-size:27px}
+        .home-role-copy h3{margin:0 0 3px;color:#205b32;font-size:1.08rem}
+        .home-role-copy p{margin:0;color:#637766;font-size:.9rem}
+        .home-role-switch>label{grid-column:2;grid-row:1;color:#315b3a;font-size:.82rem;font-weight:700}
+        .home-role-select{grid-column:2;grid-row:1;margin-top:25px;width:100%;min-height:48px;padding:10px 14px;border:1px solid #b9d5b0;border-radius:12px;background:#fff;color:#214d2c;font:inherit;font-weight:700}
+        @media(max-width:900px){.topbar{flex-wrap:wrap}.topbar .logo{margin-right:auto}.topbar .nav-tabs{order:3;flex:1 0 100%;justify-content:center;flex-wrap:wrap}.nav-actions{margin-left:auto}}
+        @media(max-width:560px){.topbar .nav-tabs{gap:10px 16px}.topbar .nav-tab{font-size:.68rem}.nav-actions{gap:8px}.home-role-switch{grid-template-columns:1fr}.home-role-switch>label,.home-role-select{grid-column:1;grid-row:auto}.home-role-select{margin-top:0}.home-role-copy p{font-size:.82rem}}
+
 </style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
@@ -1017,11 +1037,9 @@
                     <button type="button" class="nav-tab" id="navCalculator" aria-haspopup="dialog">Calculator</button>
                     <button type="button" class="nav-tab" data-target="farmerChatSection" id="navChat">Farmer Chat</button>
                     <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout">About Us</button>
-                    
                 </div>
-                                
-                    <label for="langSelect">🌐</label>
-                    <select id="roleModeSelect" class="lang-select" aria-label="Switch account type" hidden><option value="farmer">🌾 Farmer mode</option><option value="buyer">🛒 Buyer mode</option></select>
+                <div class="nav-actions">
+                    <label for="langSelect" aria-label="Language">🌐</label>
                     <select id="langSelect" class="lang-select" aria-label="Select Language">
                         <option value="en">English</option>
                         <option value="mr">मराठी (Marathi)</option>
@@ -1030,6 +1048,7 @@
                     <button type="button" class="login-icon-button" id="navLogin" aria-label="Login" title="Login" data-target="loginSection">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
                     </button>
+                </div>
             </nav>
 
     <header class="hero page-view active" id="topHero">
@@ -1094,6 +1113,17 @@
                     <button type="button" class="btn" onclick="showPage('simulator')">Check Mandi Prices →</button>
                     <button type="button" class="btn btn-speak" onclick="showPage('farmerChatSection')">💬 Farmer Chat</button>
                 </div>
+                <section class="home-role-switch" aria-labelledby="homeRoleTitle">
+                    <div class="home-role-copy">
+                        <span class="home-role-icon" aria-hidden="true">🌱</span>
+                        <div><h3 id="homeRoleTitle">Choose your AGRIGROW workspace</h3><p>Switch between selling your harvest and buying fresh produce.</p></div>
+                    </div>
+                    <label for="roleModeSelect">I am using AGRIGROW as</label>
+                    <select id="roleModeSelect" class="home-role-select" aria-label="Switch between Farmer and Buyer">
+                        <option value="farmer">🌾 Farmer — sell my harvest</option>
+                        <option value="buyer">🛒 Buyer — buy farm produce</option>
+                    </select>
+                </section>
             </div>
         </div>
     </header>

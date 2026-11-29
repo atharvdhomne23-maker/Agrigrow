@@ -1,9 +1,9 @@
-const { getAdmin, requireUser, sendError } = require("../_lib/firebase");
+const { getAdmin, requireRole, sendError } = require("../_lib/firebase");
 
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   try {
-    const user = await requireUser(req);
+    const user = await requireRole(req, "farmer");
     const db = getAdmin().firestore();
 
     if (req.method === "GET") {

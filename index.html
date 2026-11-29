@@ -693,7 +693,51 @@
         #accountSection #agrigrowLoginPrompt[hidden] { display:none !important; }
         @media(max-width:640px) { .login-icon-button { width:44px; height:44px; min-width:44px; } }
 
-    </style>
+    
+        /* Farmer-first split login page */
+        #loginSection.agrigrow-login-page { display:none; width:100%; min-height:calc(100vh - 150px); margin:18px 0 30px; padding:0; overflow:hidden; border:1px solid #dce6d5; border-radius:24px; background:#fff; box-shadow:0 18px 55px rgba(31,70,42,.10); grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+        #loginSection.agrigrow-login-page.active { display:grid; }
+        .login-form-side { padding:clamp(24px,5vw,64px); display:flex; flex-direction:column; }
+        .login-brand { display:inline-flex; align-items:center; gap:12px; color:#174b2d; text-decoration:none; width:max-content; }
+        .login-brand-mark { display:grid; place-items:center; width:48px; height:48px; border-radius:15px; background:#eaf5e3; font-size:27px; }
+        .login-brand strong { display:block; font-size:clamp(23px,2.5vw,32px); line-height:1.05; letter-spacing:-1.2px; }
+        .login-brand small { display:block; margin-top:5px; color:#71806f; font-size:9px; font-weight:800; letter-spacing:1.4px; }
+        .login-form-wrap { width:100%; max-width:480px; margin:auto; padding:42px 0 20px; }
+        .login-eyebrow { color:#5a8b46; font-size:12px; font-weight:900; letter-spacing:2px; }
+        .login-form-wrap h2 { margin:10px 0 8px; color:#1c2d20; font-size:clamp(30px,3.2vw,42px); line-height:1.15; letter-spacing:-1.4px; }
+        .login-intro { margin:0 0 24px; color:#68766a; font-size:15px; line-height:1.7; }
+        .login-status { min-height:20px; margin:0 0 12px; color:#356b3d; font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+        .agrigrow-login-form { display:flex; flex-direction:column; gap:9px; }
+        .agrigrow-login-form label { margin-top:8px; color:#263b2b; font-size:14px; font-weight:800; }
+        .agrigrow-login-form input { width:100%; min-height:54px; padding:14px 16px; border:1.5px solid #d7e1d5; border-radius:11px; background:#fbfdf9; color:#203126; font:inherit; font-size:15px; }
+        .agrigrow-login-form input:focus { border-color:#43864c; outline:3px solid rgba(67,134,76,.15); }
+        .login-form-options { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:8px 0 12px; color:#748074; font-size:12px; flex-wrap:wrap; }
+        .login-text-button,.login-back-button { padding:4px 0; border:0; background:none; color:#276d39; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; }
+        .login-actions { display:grid; gap:11px; }
+        .login-primary,.login-secondary { width:100%; min-height:54px; border-radius:11px; font-size:15px; font-weight:850; }
+        .login-primary { display:flex; align-items:center; justify-content:center; gap:12px; background:#236b39; color:white; box-shadow:0 7px 18px rgba(35,107,57,.19); }
+        .login-primary:hover { background:#19572e; }
+        .login-secondary { border:1.5px solid #cbdcc8; background:#f5faf1; color:#245b32; }
+        .login-secondary:hover { background:#eaf5e4; }
+        .login-signout { margin-top:12px; }
+        .login-footnote { margin:20px 0 8px; color:#778176; font-size:12px; line-height:1.6; }
+        .login-back-button { align-self:flex-start; margin-top:8px; text-decoration:none; }
+        .login-visual-side { position:relative; display:flex; flex-direction:column; justify-content:space-between; min-height:650px; padding:clamp(28px,5vw,58px); overflow:hidden; background:linear-gradient(145deg,#dceecb 0%,#a8ce8b 52%,#75a968 100%); }
+        .login-visual-side:before,.login-visual-side:after { content:""; position:absolute; border:1px solid rgba(255,255,255,.35); border-radius:50%; pointer-events:none; }
+        .login-visual-side:before { width:420px;height:420px;right:-170px;top:-160px; }
+        .login-visual-side:after { width:300px;height:300px;left:-170px;bottom:-110px; }
+        .login-visual-copy { position:relative; z-index:1; max-width:460px; }
+        .login-visual-pill { display:inline-block; padding:9px 14px; border:1px solid rgba(255,255,255,.65); border-radius:30px; background:rgba(255,255,255,.35); color:#285c32; font-size:11px; font-weight:900; letter-spacing:1.4px; }
+        .login-visual-copy h3 { margin:22px 0 12px; color:#194b2a; font-size:clamp(32px,4vw,50px); line-height:1.08; letter-spacing:-1.5px; }
+        .login-visual-copy p { max-width:370px; margin:0; color:#315d37; font-size:16px; line-height:1.7; }
+        .login-artwork { position:relative; z-index:1; width:100%; max-width:580px; margin:auto auto 0; }
+        .login-artwork svg { display:block; width:100%; height:auto; filter:drop-shadow(0 18px 16px rgba(38,83,39,.13)); }
+        .login-visual-footer { position:relative; z-index:1; color:#285b32; font-size:13px; font-weight:850; letter-spacing:.3px; }
+        .login-visual-footer span { margin-right:7px; }
+        @media(max-width:820px) { #loginSection.agrigrow-login-page { grid-template-columns:1fr; } .login-form-side { padding:26px clamp(20px,6vw,48px); } .login-form-wrap { margin:40px auto 15px; padding:0; } .login-visual-side { min-height:480px; padding:30px; } .login-visual-copy h3 { font-size:34px; } .login-artwork { max-width:430px; } }
+        @media(max-width:480px) { #loginSection.agrigrow-login-page { margin:10px 0 20px; border-radius:16px; } .login-form-side { padding:20px; } .login-form-wrap { margin-top:32px; } .login-form-options { align-items:flex-start; flex-direction:column; } .login-visual-side { min-height:420px; } }
+
+</style>
 <!-- Navigation and page-view updates applied: added data-target attributes, showPage function, and page-view wrappers -->
 </head>
 <body>
@@ -850,23 +894,78 @@
             <div id="joinMessage" class="join-message"></div>
         </section>
 
-        <section class="panel page-view" id="loginSection">
-            <h2 class="section-heading">🔐 Farmer Login</h2>
-            <p class="section-sub">Sign in securely to open your personal farmer account and selling reports.</p>
-            <section class="info-box" style="margin:16px 0;">
-                <h3>🔐 Farmer Login / Create Account</h3>
-                <p id="agrigrowAuthStatus" role="status" aria-live="polite">Loading secure sign-in…</p>
-                <div id="agrigrowAuthActions">
-                    <form id="agrigrowAuthForm" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-                        <input id="agrigrowEmail" type="email" placeholder="Email address" autocomplete="email" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
-                        <input id="agrigrowPassword" type="password" placeholder="Password (min. 6 characters)" autocomplete="current-password" minlength="6" required style="flex:1;min-width:180px;padding:12px;border:1px solid var(--border);border-radius:8px;">
-                        <button class="btn" id="agrigrowSignIn" type="submit" data-auth-mode="signin">🔑 Login</button>
-                        <button class="btn" id="agrigrowSignUp" type="submit" data-auth-mode="signup">🌾 Create farmer account</button>
-                    </form>
+        <section class="page-view agrigrow-login-page" id="loginSection" aria-labelledby="loginTitle">
+            <div class="login-form-side">
+                <a class="login-brand" href="#" onclick="showPage('topHero');return false;" aria-label="AGRIGROW home">
+                    <span class="login-brand-mark" aria-hidden="true">🌱</span>
+                    <span><strong>AGRIGROW</strong><small>TRANSPARENT MARKETS. FAIR INCOME.</small></span>
+                </a>
+                <div class="login-form-wrap">
+                    <span class="login-eyebrow">YOUR FARM. YOUR FUTURE.</span>
+                    <h2 id="loginTitle">Welcome back, Farmer!</h2>
+                    <p class="login-intro">Sign in to track your harvest, check your progress and make smarter selling decisions.</p>
+                    <p id="agrigrowAuthStatus" class="login-status" role="status" aria-live="polite">Loading secure sign-in…</p>
+                    <div id="agrigrowAuthActions">
+                        <form id="agrigrowAuthForm" class="agrigrow-login-form">
+                            <label for="agrigrowEmail">Email address</label>
+                            <input id="agrigrowEmail" type="email" placeholder="Enter your email address" autocomplete="email" required>
+                            <label for="agrigrowPassword">Password</label>
+                            <input id="agrigrowPassword" type="password" placeholder="Enter your password (minimum 6 characters)" autocomplete="current-password" minlength="6" required>
+                            <div class="login-form-options">
+                                <span>🔒 Your account is private and secure</span>
+                                <button class="login-text-button" id="agrigrowResetPassword" type="button">Forgot password?</button>
+                            </div>
+                            <div class="login-actions">
+                                <button class="btn login-primary" id="agrigrowSignIn" type="submit" data-auth-mode="signin">Sign in to my account <span aria-hidden="true">→</span></button>
+                                <button class="btn login-secondary" id="agrigrowSignUp" type="submit" data-auth-mode="signup">🌾 Create farmer account</button>
+                            </div>
+                        </form>
+                    </div>
+                    <button class="btn login-secondary login-signout" id="agrigrowSignOut" type="button" hidden>Sign out</button>
+                    <p class="login-footnote">New to AGRIGROW? Create your farmer account to keep your farm details and sales reports together.</p>
+                    <button class="login-back-button" type="button" onclick="showPage('topHero')">← Back to home</button>
                 </div>
-                <button class="btn" id="agrigrowResetPassword" type="button">Forgot password?</button>
-                <button class="btn" id="agrigrowSignOut" type="button" hidden>Sign out</button>
-            </section>
+            </div>
+            <aside class="login-visual-side" aria-label="Illustration of a farmer working in a green field">
+                <div class="login-visual-copy">
+                    <span class="login-visual-pill">🌿 GROW WITH CONFIDENCE</span>
+                    <h3>Your hard work<br>deserves a fair price.</h3>
+                    <p>One simple place to follow your crops, sales and farming progress.</p>
+                </div>
+                <div class="login-artwork" aria-hidden="true">
+                    <svg viewBox="0 0 620 470" role="img" xmlns="http://www.w3.org/2000/svg">
+                        <circle cx="310" cy="220" r="185" fill="#fff" opacity=".18"/>
+                        <circle cx="310" cy="220" r="145" fill="#fff" opacity=".14"/>
+                        <path d="M0 330 Q130 250 260 330 T620 310 V470 H0Z" fill="#d9edb9"/>
+                        <path d="M0 375 Q150 290 310 370 T620 350 V470 H0Z" fill="#8dbb62"/>
+                        <path d="M0 420 Q150 340 310 410 T620 400 V470 H0Z" fill="#4f8b45"/>
+                        <g stroke="#f4d36d" stroke-width="5" stroke-linecap="round" fill="none">
+                          <path d="M70 365q-20-42-3-70m3 70q25-40 22-66m-22 66q-34-24-38-48"/>
+                          <path d="M535 355q-20-42-3-70m3 70q25-40 22-66m-22 66q-34-24-38-48"/>
+                          <path d="M125 405q-14-34-2-55m2 55q20-30 18-51"/>
+                        </g>
+                        <g transform="translate(205 75)">
+                          <path d="M70 130q-8-72 53-83 59-6 76 53l-12 73H83Z" fill="#244c32"/>
+                          <circle cx="133" cy="115" r="48" fill="#c98250"/>
+                          <path d="M82 100q-4-62 53-72 56 3 72 59-36-22-66-18-27 4-59 31Z" fill="#e7b943"/>
+                          <path d="M73 89q57-55 132-10l-4 18q-62-26-128 10Z" fill="#d49b2f"/>
+                          <path d="M103 116q12 8 24 0m22 0q12 8 24 0" stroke="#563b2d" stroke-width="4" fill="none" stroke-linecap="round"/>
+                          <path d="M126 142q14 12 29-1" stroke="#7c3e2c" stroke-width="4" fill="none" stroke-linecap="round"/>
+                          <path d="M76 200q55-45 113 0l37 139H38Z" fill="#f0f4e6"/>
+                          <path d="M86 204q47-32 95 0l35 135H55Z" fill="#2f7040"/>
+                          <path d="M83 222 35 300l-17-12 44-91m121 25 48 63 15-12-39-79" stroke="#c98250" stroke-width="22" stroke-linecap="round" fill="none"/>
+                          <path d="M121 338v55m55-55v55" stroke="#684b35" stroke-width="23" stroke-linecap="round"/>
+                          <path d="M100 394h-28m118 0h-28" stroke="#263f2e" stroke-width="15" stroke-linecap="round"/>
+                        </g>
+                        <g fill="#fff" opacity=".95">
+                          <path d="M80 95q0-28 28-28 17-25 43-5 27-2 28 25 0 19-25 19H104q-24 0-24-11Z"/>
+                          <path d="M440 105q0-21 22-21 13-19 33-4 21-2 22 19 0 15-20 15h-39q-18 0-18-9Z"/>
+                        </g>
+                        <g fill="#3d7740"><path d="M115 95h28v4h-28zm345 10h22v4h-22z"/></g>
+                    </svg>
+                </div>
+                <div class="login-visual-footer"><span>🌾</span> Better information. Stronger farmers.</div>
+            </aside>
         </section>
 
         <section class="panel page-view" id="accountSection">

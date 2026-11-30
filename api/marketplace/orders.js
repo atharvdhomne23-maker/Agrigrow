@@ -39,6 +39,26 @@ module.exports = async function handler(req, res) {
         if (!allowed) {
           throw Object.assign(new Error("This order cannot move from " + order.status + " to " + nextStatus + "."), { statusCode: 409 });
         }
+        let listingRef = null;
+        let listingSnap = null;
+        if (nextStatus === "rejected") {
+          listingRef = db.collection("produceListings").doc(String(order.listingId || ""));
+          listingSnap = await tx.get(listingRef);
+        }
+        if (nextStatus === "rejected" && listingSnap && listingSnap.exists) {
+          const listing = listingSnap.data();
+          const currentRemaining = Number(listing.remainingQtl);
+          const rejectedQuantity = Number(order.quantityQtl);
+          if (Number.isFinite(currentRemaining) && currentRemaining >= 0 &&
+              Number.isFinite(rejectedQuantity) && rejectedQuantity > 0) {
+            const restoredRemaining = Math.round((currentRemaining + rejectedQuantity) * 100) / 100;
+            tx.update(listingRef, {
+              remainingQtl: restoredRemaining,
+              status: restoredRemaining > 0 ? "open" : "fulfilled",
+              updatedAt: getAdmin().firestore.FieldValue.serverTimestamp()
+            });
+          }
+        }
         tx.update(orderRef, {
           status: nextStatus,
           updatedAt: getAdmin().firestore.FieldValue.serverTimestamp()

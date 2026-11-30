@@ -435,7 +435,25 @@ if (!configured()) {
     const app = initializeApp(config);
     auth = getAuth(app);
     onAuthStateChanged(auth, showSignedIn);
-    roleModeSelect?.addEventListener("change", async () => { try { await saveRole(roleModeSelect.value); } catch (err) { setStatus(err.message); roleModeSelect.value = currentRole || "farmer"; } });
+    roleModeSelect?.addEventListener("change", async () => {
+      const requestedRole = roleModeSelect.value;
+      if (!auth.currentUser) {
+        if (roleChoice) roleChoice.value = requestedRole;
+        setStatus("Sign in or create an account to open the " + requestedRole + " workspace.");
+        if (typeof window.showPage === "function") window.showPage("loginSection");
+        return;
+      }
+      roleModeSelect.disabled = true;
+      setStatus("Switching to your " + requestedRole + " workspace…");
+      try {
+        await saveRole(requestedRole);
+      } catch (err) {
+        setStatus("Could not switch workspace: " + err.message);
+        roleModeSelect.value = currentRole || "farmer";
+      } finally {
+        roleModeSelect.disabled = false;
+      }
+    });
     document.getElementById("buyerSearchInput")?.addEventListener("change", event => {
       activeBuyerCropFilter = String(event.target.value || "").trim();
       loadMarketplace();

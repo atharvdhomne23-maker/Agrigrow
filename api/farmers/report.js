@@ -28,10 +28,13 @@ module.exports = async function handler(req, res) {
       const pricePerQtl = Number(body.pricePerQtl);
       const transportCost = Number(body.transportCost || 0);
       const soldOn = String(body.soldOn || "");
+      const parsedSoldOn = new Date(soldOn + "T00:00:00.000Z");
+      const validSoldOn = /^\d{4}-\d{2}-\d{2}$/.test(soldOn) &&
+        Number.isFinite(parsedSoldOn.getTime()) && parsedSoldOn.toISOString().slice(0, 10) === soldOn;
       if (!crop || !Number.isFinite(quantityQtl) || quantityQtl <= 0 || quantityQtl > 100000 ||
           !Number.isFinite(pricePerQtl) || pricePerQtl <= 0 || pricePerQtl > 10000000 ||
           !Number.isFinite(transportCost) || transportCost < 0 || transportCost > 10000000 ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(soldOn)) {
+          !validSoldOn) {
         return res.status(400).json({ error: "Enter a valid crop, quantity, price, transport cost and sale date." });
       }
       const grossValue = Math.round(quantityQtl * pricePerQtl * 100) / 100;

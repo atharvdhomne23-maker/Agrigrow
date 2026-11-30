@@ -8,14 +8,15 @@ module.exports = async function handler(req, res) {
     const ref = db.collection("farmers").doc(user.uid).collection("sales");
 
     if (req.method === "GET") {
-      const snapshot = await ref.orderBy("soldOn", "desc").limit(100).get();
+      // Read the complete sale history so dashboard totals never silently stop at 100 records.
+      const snapshot = await ref.orderBy("soldOn", "desc").get();
       const sales = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
       const summary = sales.reduce((acc, sale) => {
         acc.salesCount += 1;
-        acc.totalQuantityQtl += sale.quantityQtl || 0;
-        acc.grossValue += sale.grossValue || 0;
-        acc.transportCost += sale.transportCost || 0;
-        acc.netValue += sale.netValue || 0;
+        acc.totalQuantityQtl += Number(sale.quantityQtl) || 0;
+        acc.grossValue += Number(sale.grossValue) || 0;
+        acc.transportCost += Number(sale.transportCost) || 0;
+        acc.netValue += Number(sale.netValue) || 0;
         return acc;
       }, { salesCount: 0, totalQuantityQtl: 0, grossValue: 0, transportCost: 0, netValue: 0 });
       return res.status(200).json({ sales, summary });

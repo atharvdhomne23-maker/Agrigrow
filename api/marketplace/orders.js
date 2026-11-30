@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
       });
       return res.status(201).json({ order: result, message: "Order request sent to the farmer. Payment is not collected by AGRIGROW; coordinate payment directly with the seller." });
     }
-    res.setHeader("Allow", "GET, POST");
+    res.setHeader("Allow", "GET, POST, PUT");
     return res.status(405).json({ error: "Method not allowed" });
   } catch (error) { return sendError(res, error); }
 };

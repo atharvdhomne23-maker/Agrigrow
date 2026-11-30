@@ -139,6 +139,8 @@ async function loadRole() {
 async function showSignedIn(user) {
   authActions.hidden = Boolean(user);
   signOutButton.hidden = !user;
+  const headerSignOut = document.getElementById("agrigrowHeaderSignOut");
+  if (headerSignOut) headerSignOut.hidden = !user;
   if (!user) {
     applyRoleUi(null);
     collaboration.hidden = true;
@@ -505,7 +507,24 @@ if (!configured()) {
       try { await sendPasswordResetEmail(auth, email); setStatus("Password reset email sent. Check your inbox."); }
       catch (err) { setStatus(err.message); }
     });
-    signOutButton.addEventListener("click", () => signOut(auth));
+    const headerSignOutButton = document.getElementById("agrigrowHeaderSignOut");
+    if (headerSignOutButton) {
+      headerSignOutButton.addEventListener("click", async () => {
+        headerSignOutButton.disabled = true;
+        try {
+          await signOut(auth);
+          if (typeof window.showPage === "function") window.showPage("loginSection");
+        } catch (err) {
+          setStatus("Could not sign out: " + err.message);
+        } finally {
+          headerSignOutButton.disabled = false;
+        }
+      });
+    }
+    signOutButton.addEventListener("click", async () => {
+      await signOut(auth);
+      if (typeof window.showPage === "function") window.showPage("loginSection");
+    });
     profileForm.addEventListener("submit", async event => {
       event.preventDefault();
       try {

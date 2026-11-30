@@ -1427,24 +1427,37 @@
             <div class="crop-dialog-footer crop-dialog-footer-actions"><button type="button" class="btn btn-outline" id="cropDialogUseCrop">Use in profit calculator</button><button type="button" class="btn" id="cropDialogFindToBuy">🛒 Find sellers & buy</button></div>
         </dialog>
 
-        <section class="panel page-view" id="buyerSection" aria-labelledby="buyerTitle">
-            <h2 class="section-heading" id="buyerTitle">🛒 Buyer Marketplace</h2>
-            <p class="section-sub">Find produce offered by AGRIGROW farmers and request the quantity your business needs.</p>
-            <div class="info-box">
-                <h3>Available farm produce</h3>
-                <p class="section-sub">Choose a farmer's listing, add the quantity you need to your cart, then continue to checkout.</p>
-                <div id="buyerListingStatus" role="status" aria-live="polite"></div>
+        <section class="panel page-view buyer-dashboard" id="buyerSection" aria-labelledby="buyerTitle">
+            <header class="buyer-welcome">
+                <div class="buyer-welcome-copy">
+                    <span class="buyer-eyebrow">AGRIGROW BUYER SPACE</span>
+                    <h2 id="buyerTitle">Your marketplace, made simpler.</h2>
+                    <p>Discover fresh produce directly from farmers, compare offers and manage every purchase request in one place.</p>
+                </div>
+                <div class="buyer-welcome-art" aria-hidden="true"><span>🧺</span><span>🌾</span><span>🥬</span></div>
+            </header>
+            <div class="buyer-overview" aria-label="Marketplace overview">
+                <article class="buyer-overview-card"><span class="buyer-overview-icon">🌱</span><div><small>Available offers</small><strong id="buyerAvailableCount">—</strong><span>Farmer listings</span></div></article>
+                <article class="buyer-overview-card"><span class="buyer-overview-icon">🛒</span><div><small>In your cart</small><strong id="buyerCartOverview">0</strong><span>Produce items</span></div></article>
+                <article class="buyer-overview-card"><span class="buyer-overview-icon">📦</span><div><small>My requests</small><strong id="buyerOrderOverview">—</strong><span>Purchase orders</span></div></article>
+            </div>
+            <div class="buyer-marketplace-panel">
+                <div class="buyer-section-heading"><div><span class="buyer-eyebrow">FARM DIRECT</span><h3>Explore available produce</h3><p>Compare price and quantity before adding an offer to your cart.</p></div><span class="buyer-direct-tag">✓ Direct from farmers</span></div>
+                <div class="buyer-search-row"><label class="buyer-search-box"><span aria-hidden="true">⌕</span><input id="buyerSearchInput" type="search" placeholder="Search crops, e.g. onion, tomato…" autocomplete="off" aria-label="Search available crops"></label><button type="button" class="btn btn-outline" id="buyerClearSearch">Clear search</button></div>
+                <div id="buyerListingStatus" class="buyer-listing-status" role="status" aria-live="polite"></div>
                 <div id="buyerListings" class="buyer-listings"></div>
             </div>
+            <div class="buyer-lower-grid">
             <div class="info-box buyer-cart-panel">
                 <div class="buyer-cart-heading"><div><h3>🛒 Your cart</h3><p class="section-sub">Review quantities before sending your order to farmers.</p></div><strong id="buyerCartCount">0 items</strong></div>
                 <div id="buyerCartItems" class="buyer-cart-items"><p>Your cart is empty.</p></div>
                 <div class="buyer-cart-total"><span>Estimated total</span><strong id="buyerCartTotal">₹0</strong></div>
                 <button type="button" class="btn" id="buyerCheckoutButton" disabled>Continue to checkout</button>
             </div>
-            <div class="info-box">
-                <h3>My purchase requests & orders</h3>
+            <div class="info-box buyer-orders-panel">
+                <div class="buyer-section-heading"><div><span class="buyer-eyebrow">ORDER TRACKER</span><h3>My purchase requests & orders</h3><p>Follow each request from farmer response to fulfilment.</p></div></div>
                 <div id="buyerOrders" class="buyer-orders"></div>
+            </div>
             </div>
             <dialog id="buyerCheckoutDialog" class="crop-details-dialog buyer-checkout-dialog" aria-labelledby="buyerCheckoutTitle">
                 <div class="crop-dialog-head"><div><span class="crop-dialog-kicker">AGRIGROW BUYER CHECKOUT</span><h2 id="buyerCheckoutTitle">Delivery & payment</h2><p>Confirm your contact details and preferred payment arrangement.</p></div><button type="button" class="crop-dialog-close" id="buyerCheckoutClose" aria-label="Close checkout">×</button></div>

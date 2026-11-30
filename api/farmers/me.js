@@ -22,7 +22,13 @@ module.exports = async function handler(req, res) {
         updatedAt: getAdmin().firestore.FieldValue.serverTimestamp()
       };
       if (!profile.displayName) return res.status(400).json({ error: "displayName is required" });
-      await ref.set({ ...profile, uid: user.uid, createdAt: getAdmin().firestore.FieldValue.serverTimestamp() }, { merge: true });
+      // Preserve the original profile creation time when farmers edit their details.
+      const existingProfile = await ref.get();
+      const profileToSave = { ...profile, uid: user.uid };
+      if (!existingProfile.exists) {
+        profileToSave.createdAt = getAdmin().firestore.FieldValue.serverTimestamp();
+      }
+      await ref.set(profileToSave, { merge: true });
       return res.status(200).json({ profile: { ...profile, uid: user.uid } });
     }
 

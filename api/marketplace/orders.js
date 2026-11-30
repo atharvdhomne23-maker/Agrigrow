@@ -39,16 +39,24 @@ module.exports = async function handler(req, res) {
         const snap = await tx.get(listingRef);
         if (!snap.exists || snap.data().status !== "open") throw Object.assign(new Error("This crop listing is no longer available."), { statusCode: 404 });
         const item = snap.data();
-        const remaining = Number(item.remainingQtl || 0);
+        if (item.sellerUid === user.uid) {
+          throw Object.assign(new Error("You cannot place an order on your own listing."), { statusCode: 403 });
+        }
+        const remaining = Number(item.remainingQtl);
+        const pricePerQtl = Number(item.pricePerQtl);
+        if (!item.sellerUid || !Number.isFinite(remaining) || remaining <= 0 ||
+            !Number.isFinite(pricePerQtl) || pricePerQtl <= 0) {
+          throw Object.assign(new Error("This listing has invalid availability or pricing and cannot be ordered."), { statusCode: 409 });
+        }
         if (quantityQtl > remaining) throw Object.assign(new Error("Only " + remaining + " quintals are currently available."), { statusCode: 400 });
-        const amount = Math.round(quantityQtl * Number(item.pricePerQtl) * 100) / 100;
+        const amount = Math.round(quantityQtl * pricePerQtl * 100) / 100;
         tx.update(listingRef, {
           remainingQtl: Math.round((remaining - quantityQtl) * 100) / 100,
           status: remaining - quantityQtl <= 0 ? "fulfilled" : "open",
           updatedAt: getAdmin().firestore.FieldValue.serverTimestamp()
         });
         const order = {
-          listingId, crop: item.crop, quantityQtl, pricePerQtl: Number(item.pricePerQtl), totalAmount: amount,
+          listingId, crop: item.crop, quantityQtl, pricePerQtl, totalAmount: amount,
           buyerUid: user.uid, sellerUid: item.sellerUid, sellerName: item.sellerName || "Farmer",
           district: item.district, village: item.village || "", status: "requested",
           buyerName, buyerPhone, deliveryAddress, deliveryNotes,

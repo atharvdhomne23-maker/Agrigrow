@@ -195,6 +195,8 @@ function renderBuyerCart() {
   const total = buyerCart.reduce((sum, row) => sum + row.quantityQtl * row.pricePerQtl, 0);
   const count = buyerCart.reduce((sum, row) => sum + row.quantityQtl, 0);
   countEl.textContent = buyerCart.length + (buyerCart.length === 1 ? " item" : " items");
+  const overviewCart = document.getElementById("buyerCartOverview");
+  if (overviewCart) overviewCart.textContent = buyerCart.length.toLocaleString("en-IN");
   totalEl.textContent = "₹" + total.toLocaleString("en-IN", { maximumFractionDigits: 2 });
   checkoutButton.disabled = buyerCart.length === 0;
   if (!buyerCart.length) { target.append(make("p", "", "Your cart is empty. Add produce from a farmer's listing.")); return; }
@@ -231,6 +233,8 @@ async function loadMarketplace() {
   try {
     const data = await api("/api/marketplace/listings");
     marketplaceListings = data.listings || [];
+    const availableCount = document.getElementById("buyerAvailableCount");
+    if (availableCount) availableCount.textContent = marketplaceListings.length.toLocaleString("en-IN");
     const visibleListings = activeBuyerCropFilter
       ? marketplaceListings.filter(item => String(item.crop || "").toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
       : marketplaceListings;
@@ -331,11 +335,18 @@ async function loadOrders() {
   target.replaceChildren();
   try {
     const data = await api("/api/marketplace/orders");
+    if (currentRole === "buyer") {
+      const orderCount = document.getElementById("buyerOrderOverview");
+      if (orderCount) orderCount.textContent = data.orders.length.toLocaleString("en-IN");
+    }
     if (!data.orders.length) { target.append(make("p", "", "No purchase requests yet.")); return; }
     data.orders.forEach(order => {
       const card = make("article", "buyer-order-card");
-      card.append(make("h4", "", order.crop + " · " + order.status));
+      const statusLabels = { requested: "Awaiting farmer", accepted: "Accepted", rejected: "Declined", fulfilled: "Fulfilled" };
+      const heading = make("h4", "", order.crop);
+      card.append(heading, make("span", "buyer-order-status", statusLabels[order.status] || order.status));
       card.append(make("p", "", Number(order.quantityQtl).toLocaleString("en-IN") + " quintals × ₹" + Number(order.pricePerQtl).toLocaleString("en-IN") + " = ₹" + Number(order.totalAmount).toLocaleString("en-IN")));
+      if (currentRole === "buyer") card.append(make("p", "", "Farmer: " + (order.sellerName || "AGRIGROW farmer")));
       card.append(make("p", "", "Location: " + order.district + (order.village ? ", " + order.village : "")));
       const paymentLabels = {upi_direct:"UPI directly to farmer",pay_on_delivery:"Cash on delivery",bank_transfer:"Bank transfer"};
       card.append(make("p", "", "Payment: " + (paymentLabels[order.paymentMethod] || "Arrange with farmer") + " · " + (order.paymentStatus || "pending")));
@@ -425,6 +436,23 @@ if (!configured()) {
     auth = getAuth(app);
     onAuthStateChanged(auth, showSignedIn);
     roleModeSelect?.addEventListener("change", async () => { try { await saveRole(roleModeSelect.value); } catch (err) { setStatus(err.message); roleModeSelect.value = currentRole || "farmer"; } });
+    document.getElementById("buyerSearchInput")?.addEventListener("change", event => {
+      activeBuyerCropFilter = String(event.target.value || "").trim();
+      loadMarketplace();
+    });
+    document.getElementById("buyerSearchInput")?.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        activeBuyerCropFilter = String(event.currentTarget.value || "").trim();
+        loadMarketplace();
+      }
+    });
+    document.getElementById("buyerClearSearch")?.addEventListener("click", () => {
+      activeBuyerCropFilter = "";
+      const search = document.getElementById("buyerSearchInput");
+      if (search) search.value = "";
+      loadMarketplace();
+    });
     document.getElementById("buyerCheckoutButton")?.addEventListener("click", openBuyerCheckout);
     document.getElementById("buyerCheckoutClose")?.addEventListener("click", () => checkoutDialog.close());
     checkoutForm?.addEventListener("submit", submitBuyerCheckout);

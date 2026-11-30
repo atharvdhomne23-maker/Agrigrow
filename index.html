@@ -1230,9 +1230,13 @@
             const active = view === target;
             view.classList.toggle("active", active);
             view.hidden = !active;
-            view.style.setProperty("display", active ? "block" : "none", "important");
+            // Login is a split-screen CSS grid; all other sections use block layout.
+            const displayMode = active ? (view.id === "loginSection" ? "grid" : "block") : "none";
+            view.style.setProperty("display", displayMode, "important");
             view.setAttribute("aria-hidden", String(!active));
         });
+        // Keep the login screen full-screen even when this early fallback handles the click.
+        document.body.classList.toggle("login-view-active", targetId === "loginSection");
         document.querySelectorAll(".topbar .nav-tab[data-target]").forEach(tab => {
             const active = tab.dataset.target === targetId;
             tab.classList.toggle("active", active);

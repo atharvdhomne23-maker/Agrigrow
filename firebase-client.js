@@ -343,6 +343,32 @@ async function loadOrders() {
         card.append(make("p", "", "Buyer: " + (order.buyerName || "Buyer") + " · " + (order.buyerPhone || "No phone provided")));
         if (order.deliveryAddress) card.append(make("p", "", "Delivery: " + order.deliveryAddress));
         if (order.deliveryNotes) card.append(make("p", "", "Notes: " + order.deliveryNotes));
+        const actions = make("div", "order-actions");
+        const addStatusAction = (label, status) => {
+          const button = make("button", "btn", label);
+          button.type = "button";
+          button.addEventListener("click", async () => {
+            button.disabled = true;
+            try {
+              await api("/api/marketplace/orders", {
+                method: "PUT",
+                body: JSON.stringify({ orderId: order.id, status })
+              });
+              await loadOrders();
+            } catch (err) {
+              button.disabled = false;
+              setStatus(err.message);
+            }
+          });
+          actions.append(button);
+        };
+        if (order.status === "requested") {
+          addStatusAction("Accept request", "accepted");
+          addStatusAction("Reject request", "rejected");
+        } else if (order.status === "accepted") {
+          addStatusAction("Mark fulfilled", "fulfilled");
+        }
+        if (actions.childNodes.length) card.append(actions);
       }
       target.append(card);
     });

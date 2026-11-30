@@ -67,15 +67,6 @@
                 border-bottom: 2px solid transparent;
                 transition: color 0.15s ease, border-color 0.15s ease;
             }
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 20px 24px 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            flex-wrap: wrap;
-        }
         .logo {
             font-weight: 800;
             font-size: 1.2rem;
@@ -2265,42 +2256,10 @@
             document.getElementById("marketList").scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
+        // Keep one navigation implementation for inline fallback clicks and app controls.
+        // The early helper is available even if a later feature script fails to initialise.
         function showPage(targetId) {
-            // Preserve the existing role permissions while making the page switch explicit.
-            const role = window.AGRIGROW_ROLE || null;
-            if (role === "farmer" && targetId === "buyerSection") targetId = "accountSection";
-            if (role === "buyer" && ["accountSection", "farmerChatSection"].includes(targetId)) targetId = "buyerSection";
-
-            const targetView = document.getElementById(targetId);
-            if (!targetView || !targetView.classList.contains("page-view")) {
-                console.warn("AGRIGROW navigation target not found:", targetId);
-                return false;
-            }
-
-            // Set both the state class and an explicit display value so page views
-            // cannot remain hidden by stale styles after a navigation click.
-            document.querySelectorAll(".page-view").forEach(view => {
-                const isTarget = view === targetView;
-                view.classList.toggle("active", isTarget);
-                view.hidden = !isTarget;
-                // The login screen is a two-column CSS grid; do not force it to block.
-                const displayMode = isTarget ? (view.id === "loginSection" ? "grid" : "block") : "none";
-                view.style.setProperty("display", displayMode, "important");
-                view.setAttribute("aria-hidden", String(!isTarget));
-            });
-
-            // Give the login screen a clean, distraction-free full-page layout.
-            document.body.classList.toggle("login-view-active", targetId === "loginSection");
-
-            navTabs.forEach(tab => {
-                const isActive = tab.dataset.target === targetId;
-                tab.classList.toggle("active", isActive);
-                if (isActive) tab.setAttribute("aria-current", "page");
-                else tab.removeAttribute("aria-current");
-            });
-
-            window.scrollTo({ top: 0, behavior: "smooth" });
-            return true;
+            return window.agrigrowNavigate(targetId);
         }
 
         // Home hero crop cards open the same detailed crop popup as catalogue cards.

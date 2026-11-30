@@ -965,6 +965,42 @@
 
         .role-choice-label{display:block;margin:14px 0 6px;font-weight:700;color:var(--forest)}
         .role-choice{width:100%;min-height:48px;padding:10px 12px;border:1px solid #b9d4b0;border-radius:10px;background:#f4f9f1;color:#234b2e;font:inherit}
+        /* Dedicated buyer marketplace dashboard */
+        .buyer-dashboard{background:#f7faf5}
+        .buyer-welcome{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:30px 34px;margin:0 0 20px;border-radius:22px;background:linear-gradient(115deg,#174b2b,#26713c 68%,#4b9654);color:#fff;overflow:hidden;position:relative}
+        .buyer-welcome-copy{max-width:680px;position:relative;z-index:1}
+        .buyer-eyebrow{display:block;color:#8bc98b;font-size:.72rem;font-weight:800;letter-spacing:.16em;margin-bottom:8px}
+        .buyer-welcome .buyer-eyebrow{color:#c4e8b9}
+        .buyer-welcome h2{margin:0 0 9px;color:#fff;font-size:clamp(1.65rem,3vw,2.35rem);line-height:1.15}
+        .buyer-welcome p{margin:0;max-width:590px;color:#e1f0df;line-height:1.65}
+        .buyer-welcome-art{display:flex;align-items:center;justify-content:center;gap:8px;min-width:180px;height:120px;border-radius:24px;background:rgba(255,255,255,.11);font-size:42px;transform:rotate(-4deg)}
+        .buyer-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 22px}
+        .buyer-overview-card{display:flex;align-items:center;gap:14px;padding:17px 19px;background:#fff;border:1px solid #e0eadc;border-radius:16px;box-shadow:0 5px 18px rgba(30,75,40,.045)}
+        .buyer-overview-icon{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:14px;background:#edf6e9;font-size:24px}
+        .buyer-overview-card div{display:grid;gap:2px}
+        .buyer-overview-card small{color:#627366;font-size:.78rem}
+        .buyer-overview-card strong{color:#1d5c31;font-size:1.45rem;line-height:1.15}
+        .buyer-overview-card div span{color:#849087;font-size:.72rem}
+        .buyer-marketplace-panel,.buyer-orders-panel{padding:22px;background:#fff;border:1px solid #e0eadc;border-radius:18px;box-shadow:0 5px 20px rgba(30,75,40,.04)}
+        .buyer-section-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+        .buyer-section-heading h3{margin:0 0 4px;color:#214e2d;font-size:1.25rem}
+        .buyer-section-heading p{margin:0;color:#718075;font-size:.88rem}
+        .buyer-direct-tag{white-space:nowrap;padding:8px 12px;border-radius:999px;background:#edf7e9;color:#28723a;font-size:.78rem;font-weight:700}
+        .buyer-search-row{display:flex;gap:10px;margin:18px 0 12px}
+        .buyer-search-box{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:0 14px;border:1px solid #d5e4d0;border-radius:12px;background:#fbfdf9}
+        .buyer-search-box span{font-size:25px;color:#56815a}
+        .buyer-search-box input{width:100%;min-width:0;min-height:48px;border:0;outline:0;background:transparent;font:inherit;color:#23452b}
+        .buyer-listing-status{color:#617367;font-size:.88rem;min-height:22px}
+        .buyer-lower-grid{display:grid;grid-template-columns:minmax(280px,.82fr) minmax(0,1.4fr);gap:18px;margin-top:20px;align-items:start}
+        .buyer-cart-panel,.buyer-orders-panel{margin:0;min-width:0}
+        .buyer-orders-panel .buyer-orders{grid-template-columns:1fr}
+        .buyer-order-card{border-radius:12px}
+        .buyer-order-status{display:inline-flex;padding:5px 9px;border-radius:999px;background:#f1f4ed;color:#53634f;font-size:.75rem;font-weight:800;text-transform:capitalize}
+        .buyer-listing-card{transition:transform .18s ease,box-shadow .18s ease}
+        .buyer-listing-card:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(31,83,42,.09)}
+        .buyer-listing-card .btn{margin-top:5px}
+        @media(max-width:820px){.buyer-lower-grid{grid-template-columns:1fr}.buyer-welcome-art{min-width:130px;font-size:34px}}
+        @media(max-width:600px){.buyer-welcome{padding:23px 20px}.buyer-welcome-art{display:none}.buyer-overview{grid-template-columns:1fr;gap:9px}.buyer-overview-card{padding:12px 14px}.buyer-overview-icon{width:42px;height:42px;flex-basis:42px}.buyer-marketplace-panel,.buyer-orders-panel{padding:16px}.buyer-section-heading{align-items:flex-start;flex-direction:column}.buyer-search-row{flex-direction:column}.buyer-search-row .btn{width:100%}}
         .buyer-listings,.buyer-orders{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:14px}
         .buyer-listing-card,.buyer-order-card{padding:16px;border:1px solid #dce9d7;border-radius:14px;background:#fff}
         .buyer-listing-card h4,.buyer-order-card h4{margin:0 0 7px;color:#245c32;font-size:18px}

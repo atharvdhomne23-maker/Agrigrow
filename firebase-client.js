@@ -240,6 +240,39 @@ async function loadMarketplace() {
     const visibleListings = activeBuyerCropFilter
       ? marketplaceListings.filter(item => String(item.crop || "").toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
       : marketplaceListings;
+    if (!visibleListings.length && !activeBuyerCropFilter && marketplaceListings.length === 0) {
+      const demoListings = [
+        { crop:"Onion", district:"Nashik", village:"Lasalgaon", sellerName:"Demo Farmer — Ramesh", remainingQtl:18, pricePerQtl:1450 },
+        { crop:"Tomato", district:"Pune", village:"Junnar", sellerName:"Demo Farmer — Suresh", remainingQtl:8, pricePerQtl:1200 },
+        { crop:"Soybean", district:"Pune", village:"Baramati", sellerName:"Demo Farmer — Sunita", remainingQtl:25, pricePerQtl:4650 },
+        { crop:"Wheat", district:"Ahmednagar", village:"Rahuri", sellerName:"Demo Farmer — Mahesh", remainingQtl:30, pricePerQtl:2550 },
+        { crop:"Potato", district:"Satara", village:"Koregaon", sellerName:"Demo Farmer — Anita", remainingQtl:12, pricePerQtl:1800 },
+        { crop:"Green Chilli", district:"Kolhapur", village:"Kagal", sellerName:"Demo Farmer — Vijay", remainingQtl:5, pricePerQtl:3200 }
+      ];
+      const filteredDemo = activeBuyerCropFilter
+        ? demoListings.filter(item => item.crop.toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
+        : demoListings;
+      statusEl.textContent = "Showing " + filteredDemo.length + " sample farmer listings for demonstration only. No live offers are available yet.";
+      if (activeBuyerCropFilter && !filteredDemo.length) {
+        statusEl.textContent = "No sample listing found for " + activeBuyerCropFilter + ".";
+      }
+      filteredDemo.forEach(item => {
+        const card = make("article", "buyer-listing-card");
+        card.append(make("span", "buyer-order-status", "DEMO LISTING"));
+        card.append(make("h4", "", item.crop));
+        card.append(make("p", "", item.village + ", " + item.district));
+        card.append(make("p", "", "Seller: " + item.sellerName));
+        card.append(make("p", "", "Sample quantity: " + item.remainingQtl.toLocaleString("en-IN") + " quintals"));
+        card.append(make("strong", "", "Sample price: ₹" + item.pricePerQtl.toLocaleString("en-IN") + " / quintal"));
+        card.append(make("p", "", "Illustrative data only — not a live farmer offer."));
+        const preview = make("button", "btn btn-outline", "Demo preview only");
+        preview.type = "button";
+        preview.disabled = true;
+        card.append(preview);
+        target.append(card);
+      });
+      return;
+    }
     if (!visibleListings.length) {
       statusEl.textContent = activeBuyerCropFilter
         ? "No farmer listing found for " + activeBuyerCropFilter + " yet. Browse all available produce below."

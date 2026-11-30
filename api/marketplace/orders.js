@@ -18,6 +18,35 @@ module.exports = async function handler(req, res) {
       }
       return res.status(403).json({ error: "Choose a farmer or buyer account first." });
     }
+    if (req.method === "PUT") {
+      await requireRole(req, "farmer");
+      const body = req.body || {};
+      const orderId = String(body.orderId || "").trim();
+      const nextStatus = String(body.status || "").trim();
+      if (!orderId || !["accepted", "rejected", "fulfilled"].includes(nextStatus)) {
+        return res.status(400).json({ error: "Provide a valid order ID and order status." });
+      }
+      const orderRef = db.collection("buyerOrders").doc(orderId);
+      const updatedOrder = await db.runTransaction(async tx => {
+        const snap = await tx.get(orderRef);
+        if (!snap.exists) throw Object.assign(new Error("Purchase request not found."), { statusCode: 404 });
+        const order = snap.data();
+        if (order.sellerUid !== user.uid) {
+          throw Object.assign(new Error("You can only update purchase requests for your own listings."), { statusCode: 403 });
+        }
+        const allowed = (order.status === "requested" && ["accepted", "rejected"].includes(nextStatus)) ||
+          (order.status === "accepted" && nextStatus === "fulfilled");
+        if (!allowed) {
+          throw Object.assign(new Error("This order cannot move from " + order.status + " to " + nextStatus + "."), { statusCode: 409 });
+        }
+        tx.update(orderRef, {
+          status: nextStatus,
+          updatedAt: getAdmin().firestore.FieldValue.serverTimestamp()
+        });
+        return { id: snap.id, ...order, status: nextStatus };
+      });
+      return res.status(200).json({ order: updatedOrder, message: "Purchase request updated." });
+    }
     if (req.method === "POST") {
       await requireRole(req, "buyer");
       const body = req.body || {};

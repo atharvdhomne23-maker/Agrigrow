@@ -1236,9 +1236,10 @@
                     <button type="button" class="nav-tab" data-target="aboutSection" id="navAbout" onclick="return window.agrigrowNavigate('aboutSection')">About Us</button>
                 </div>
                 <div class="nav-actions">
-                    <button type="button" class="login-icon-button" id="navLogin" onclick="return window.agrigrowNavigate(window.AGRIGROW_ROLE === 'buyer' ? 'buyerSection' : window.AGRIGROW_ROLE === 'farmer' ? 'accountSection' : 'loginSection')" aria-label="Login" title="Login" data-target="loginSection">
+                    <button type="button" class="login-icon-button" id="navLogin" onclick="return window.agrigrowNavigate(window.AGRIGROW_ROLE === 'buyer' ? 'buyerSection' : window.AGRIGROW_ROLE === 'farmer' ? 'accountSection' : 'loginSection')" aria-label="My account" title="My account" data-target="loginSection">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="8" r="4"></circle></svg>
                     </button>
+                    <button type="button" class="btn login-secondary" id="agrigrowHeaderSignOut" hidden>Sign out</button>
                 </div>
             </nav>
 

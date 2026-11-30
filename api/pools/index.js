@@ -28,7 +28,7 @@ module.exports = async function handler(req, res) {
       const departureDate = String(body.departureDate || "").trim().slice(0, 30);
       const parsedDepartureDate = departureDate ? new Date(departureDate + "T00:00:00.000Z") : null;
       const validDepartureDate = !departureDate ||
-        (/^\\d{4}-\\d{2}-\\d{2}$/.test(departureDate) && Number.isFinite(parsedDepartureDate.getTime()) &&
+        (/^\d{4}-\d{2}-\d{2}$/.test(departureDate) && Number.isFinite(parsedDepartureDate.getTime()) &&
          parsedDepartureDate.toISOString().slice(0, 10) === departureDate);
       if (!crop || !district || !mandi || !validDepartureDate || !Number.isFinite(quantityQtl) || quantityQtl <= 0 || quantityQtl > 10000) {
         return res.status(400).json({ error: "Provide a crop, district, mandi and a valid quantity (0-10,000 quintals)." });

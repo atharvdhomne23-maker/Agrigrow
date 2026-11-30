@@ -205,7 +205,7 @@ function renderBuyerCart() {
   buyerCart.forEach(row => {
     const line = make("article", "buyer-cart-row");
     const detail = make("div");
-    detail.append(make("strong", "", row.crop), make("small", "", row.quantityQtl + " quintals × ₹" + row.pricePerQtl.toLocaleString("en-IN") + " / qtl"));
+    detail.append(make("strong", "", row.crop + (row.isDemo ? " · DEMO" : "")), make("small", "", row.quantityQtl + " quintals × ₹" + row.pricePerQtl.toLocaleString("en-IN") + " / qtl"));
     const controls = make("div");
     controls.append(make("strong", "", "₹" + (row.quantityQtl * row.pricePerQtl).toLocaleString("en-IN", {maximumFractionDigits:2})));
     const remove = make("button", "", "Remove");
@@ -223,7 +223,7 @@ function addListingToCart(item, quantity) {
     throw new Error("Enter a valid quantity within the available amount.");
   }
   if (existing) existing.quantityQtl = Math.round((existing.quantityQtl + quantity) * 100) / 100;
-  else buyerCart.push({listingId:item.id,crop:item.crop,quantityQtl:quantity,pricePerQtl:Number(item.pricePerQtl),remainingQtl:Number(item.remainingQtl),district:item.district,village:item.village || ""});
+  else buyerCart.push({listingId:item.id,crop:item.crop,quantityQtl:quantity,pricePerQtl:Number(item.pricePerQtl),remainingQtl:Number(item.remainingQtl),district:item.district,village:item.village || "",isDemo:Boolean(item.isDemo)});
   renderBuyerCart();
 }
 async function loadMarketplace() {
@@ -240,7 +240,7 @@ async function loadMarketplace() {
     const visibleListings = activeBuyerCropFilter
       ? marketplaceListings.filter(item => String(item.crop || "").toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
       : marketplaceListings;
-    if (!visibleListings.length && !activeBuyerCropFilter && marketplaceListings.length === 0) {
+    if (!visibleListings.length && marketplaceListings.length === 0) {
       const demoListings = [
         { crop:"Onion", district:"Nashik", village:"Lasalgaon", sellerName:"Demo Farmer — Ramesh", remainingQtl:18, pricePerQtl:1450 },
         { crop:"Tomato", district:"Pune", village:"Junnar", sellerName:"Demo Farmer — Suresh", remainingQtl:8, pricePerQtl:1200 },
@@ -252,11 +252,14 @@ async function loadMarketplace() {
       const filteredDemo = activeBuyerCropFilter
         ? demoListings.filter(item => item.crop.toLowerCase().includes(activeBuyerCropFilter.toLowerCase()))
         : demoListings;
+      if (availableCount) availableCount.textContent = filteredDemo.length.toLocaleString("en-IN") + " demo";
       statusEl.textContent = "Showing " + filteredDemo.length + " sample farmer listings for demonstration only. No live offers are available yet.";
       if (activeBuyerCropFilter && !filteredDemo.length) {
         statusEl.textContent = "No sample listing found for " + activeBuyerCropFilter + ".";
       }
-      filteredDemo.forEach(item => {
+      filteredDemo.forEach((item, index) => {
+        item.id = "demo-" + item.crop.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        item.isDemo = true;
         const card = make("article", "buyer-listing-card");
         card.append(make("span", "buyer-order-status", "DEMO LISTING"));
         card.append(make("h4", "", item.crop));
@@ -265,10 +268,18 @@ async function loadMarketplace() {
         card.append(make("p", "", "Sample quantity: " + item.remainingQtl.toLocaleString("en-IN") + " quintals"));
         card.append(make("strong", "", "Sample price: ₹" + item.pricePerQtl.toLocaleString("en-IN") + " / quintal"));
         card.append(make("p", "", "Illustrative data only — not a live farmer offer."));
-        const preview = make("button", "btn btn-outline", "Demo preview only");
+        const qty = document.createElement("input");
+        qty.type = "number"; qty.min = "0.01"; qty.max = String(item.remainingQtl); qty.step = "0.01"; qty.placeholder = "Quantity in quintals"; qty.setAttribute("aria-label", "Demo quantity to add in quintals");
+        const preview = make("button", "btn btn-outline", "Add sample to cart");
         preview.type = "button";
-        preview.disabled = true;
-        card.append(preview);
+        preview.addEventListener("click", () => {
+          try {
+            addListingToCart(item, Number(qty.value));
+            statusEl.textContent = item.crop + " sample added to your demo cart. No farmer has been contacted.";
+            qty.value = "";
+          } catch (err) { statusEl.textContent = err.message; }
+        });
+        card.append(qty, preview);
         target.append(card);
       });
       return;
@@ -323,6 +334,8 @@ function openBuyerCheckout() {
   buyerCart.forEach(row => summary.append(make("p","",row.crop+" · "+row.quantityQtl+" qtl · ₹"+(row.quantityQtl*row.pricePerQtl).toLocaleString("en-IN",{maximumFractionDigits:2}))));
   summary.append(make("strong","","Estimated total: ₹"+total.toLocaleString("en-IN",{maximumFractionDigits:2})));
   document.getElementById("buyerCheckoutStatus").textContent = "";
+  const checkoutButton = document.getElementById("buyerPlaceOrderButton");
+  if (checkoutButton) checkoutButton.textContent = buyerCart.every(row => row.isDemo) ? "Preview demo checkout" : "Place order request";
   checkoutDialog.showModal();
 }
 async function submitBuyerCheckout(event) {
@@ -339,6 +352,19 @@ async function submitBuyerCheckout(event) {
     paymentMethod:String(form.get("paymentMethod")||"pay_on_delivery")
   };
   button.disabled = true;
+  const isDemoCheckout = buyerCart.every(row => row.isDemo);
+  if (isDemoCheckout) {
+    statusEl.textContent = "Completing demo preview…";
+    const listingStatus = document.getElementById("buyerListingStatus");
+    const demoTotal = buyerCart.reduce((sum, row) => sum + row.quantityQtl * row.pricePerQtl, 0);
+    buyerCart = [];
+    renderBuyerCart();
+    checkoutForm.reset();
+    checkoutDialog.close();
+    listingStatus.textContent = "Demo checkout preview complete (₹" + demoTotal.toLocaleString("en-IN", {maximumFractionDigits:2}) + "). This was a simulation only: no order was sent, no stock changed and no payment was collected.";
+    button.disabled = false;
+    return;
+  }
   statusEl.textContent = "Sending your order request…";
   let placed = 0;
   try {
